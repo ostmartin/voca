@@ -1,166 +1,114 @@
 # Voca — Product Brief
 
-Voca — застосунок для вивчення і покращення англійської мови для спілкування у професійному середовищі.
+Voca is an application for learning and improving English for communication in professional environments.
 
-## Проблема
+## Problem
 
-Я як фронтенд-інженер з певним досвідом у сфері маю потребу покращити свою розмовну англійську і розширити словниковий запас. Це мені потрібно для більш успішного пошуку роботи, розширення кваліфікації, підвищення своєї цінності як потенційного працівника і комунікації в міжнародних командах.
+As a frontend engineer with professional experience, I need to improve my spoken English and expand my vocabulary to increase my job opportunities, develop my professional skills, become a more competitive candidate, and communicate effectively in international teams.
 
-## Рішення
+## Solution
 
-Короткі тематичні голосові розмови з AI-співрозмовником та структурований фідбек за їх результатами.
+Short, topic-based voice conversations with an AI conversation partner, followed by structured feedback.
 
-AI поводиться переважно як колега під час розмови та як тьютор під час аналізу відповідей.
+The AI acts primarily as a colleague during the conversation and as a tutor when analyzing the user's responses.
 
-## Основний користувацький сценарій
+## Core User Flow
 
-1. Користувач вводить або обирає тему розмови.
-    
-2. AI ініціює голосовий діалог тривалістю близько 10 хвилин.
-    
-3. Користувач відповідає англійською, AI реагує на відповіді, ставить адаптивні уточнюючі питання та розвиває тему.
-    
-4. Після завершення розмови AI аналізує збережений контекст сесії та надає структурований фідбек.
-    
-5. Результати сесії зберігаються для подальшого перегляду.
-    
+1. The user enters or selects a conversation topic.
+2. The AI initiates a voice conversation lasting approximately 10 minutes.
+3. The user responds in English. The AI reacts to the responses, asks adaptive follow-up questions, and develops the topic.
+4. After the conversation ends, the AI analyzes the stored session context and provides structured feedback.
+5. Session results are saved for future review.
 
-**Формат фідбеку:**
+**Feedback format:**
 
-- До трьох найбільш суттєвих граматичних або лексичних помилок із поясненнями.
-    
-- Два-три альтернативні природні формулювання.
-    
-- Рекомендація для наступного тренування.
-    
+- Up to three significant grammatical or lexical errors with explanations.
+- Two or three alternative, more natural expressions.
+- A recommendation for the next practice session.
 
-## Підхід до голосової взаємодії
+## Voice Interaction Approach
 
 Turn-based communication:
 
 **User audio → STT → LLM → TTS → AI audio**
 
-Користувач та AI говорять почергово. Контекст і транскрипт розмови накопичуються протягом сесії. Аналіз мовлення та генерація фідбеку виконуються після її завершення. Виправлення помилок під час діалогу не передбачено.
+The user and the AI take turns speaking. The conversation context and transcript are accumulated throughout the session. Language analysis and feedback generation are performed after the session ends. No real-time corrections are provided during the conversation.
 
-## Прототип (PoC)
+## Proof of Concept (PoC)
 
-**Ціль:** перевірити технічну здійсненність голосового діалогу з AI та якість його відповідей і фідбеку.
+**Goal:** Validate the technical feasibility of AI-powered voice conversations and evaluate the quality of AI responses and feedback.
 
-**Функціональність:**
+**Functionality:**
 
-- Введення теми розмови.
-    
-- Двостороння голосова взаємодія.
-    
-- Збереження контексту в межах сесії.
-    
-- Генерація фідбеку після розмови.
-    
+- Conversation topic input.
+- Two-way voice interaction.
+- Conversation context retention within a session.
+- Post-session feedback generation.
 
-**Критерії успіху:**
+**Success criteria:**
 
-- Проведено щонайменше 5 тестових сесій на різні професійні теми тривалістю 8–12 хвилин.
-    
-- Щонайменше 4 із 5 сесій завершено без критичних технічних помилок.
-    
-- Затримка між завершенням відповіді користувача та початком аудіовідповіді AI не перевищує 5 секунд у щонайменше 90% реплік.
-    
-- Щонайменше 95% слів у контрольній вибірці транскриптів розпізнано коректно. STT не спотворює зміст та не виправляє суттєві мовні помилки користувача.
-    
-- AI зберігає контекст протягом сесії, ставить релевантні питання та враховує попередні відповіді.
-    
-- У щонайменше 4 із 5 сесій фідбек містить 1–2 коректні та практично корисні рекомендації, підтверджені транскриптом.
-    
-- Виміряно середню вартість однієї сесії з урахуванням усіх AI-запитів.
-    
+- At least 5 test sessions conducted on different professional topics, lasting 8–12 minutes each.
+- At least 4 out of 5 sessions completed without critical technical failures.
+- The latency between the end of the user's response and the beginning of the AI's audio response does not exceed 5 seconds in at least 90% of conversation turns.
+- Speech recognition achieves a Word Error Rate (WER) of 5% or lower on a manually verified test sample. STT preserves the original meaning and does not automatically correct significant language errors.
+- The AI maintains conversation context, asks relevant questions, and takes previous responses into account.
+- Feedback contains at least 1–2 accurate, actionable recommendations supported by the transcript in at least 4 out of 5 sessions.
+- The average cost per session is measured, including all AI service requests.
 
-## MVP
+## Minimum Viable Product (MVP)
 
-**Ціль:** створити придатний для регулярного використання інструмент розмовної практики професійної англійської.
+**Goal:** Create a practical tool for regular professional English-speaking practice.
 
-**Функціональність:**
+**Functionality:**
 
-- Функціональність прототипу.
-    
-- Зручний інтерфейс голосової сесії.
-    
-- Керування початком, паузою та завершенням розмови.
-    
-- Перегляд транскрипту та структурованого фідбеку.
-    
-- Збереження та перегляд історії сесій.
-    
-- Обробка основних помилок голосової взаємодії.
-    
+- All PoC functionality.
+- User-friendly voice session interface.
+- Session start, pause, and end controls.
+- Conversation transcript and structured feedback review.
+- Session history storage and review.
+- Handling of common voice interaction errors.
 
-**Критерії успіху:**
+**Success criteria:**
 
-- Проведено щонайменше 10 повноцінних сесій.
-    
-- Щонайменше 90% сесій успішно завершуються з отриманням фідбеку.
-    
-- Показники затримки та якості транскрипції не гірші за встановлені критерії PoC.
-    
-- Користувач займає щонайменше 60% сумарного часу мовлення в межах типової сесії.
-    
-- Щонайменше 80% сесій містять 1–2 практично корисні рекомендації за суб'єктивною оцінкою користувача.
-    
-- Фідбек формується протягом 15 секунд після завершення розмови у щонайменше 90% сесій.
-    
-- Транскрипт і фідбек кожної успішно завершеної сесії зберігаються та доступні для повторного перегляду.
-    
-- Помилки мікрофона, мережі та зовнішніх API обробляються без втрати вже збереженого контексту сесії.
-    
-- Користувач проводить щонайменше 3 сесії на тиждень протягом двох послідовних тижнів.
-    
+- At least 10 complete practice sessions conducted.
+- At least 90% of sessions successfully completed with feedback generated.
+- Response latency and transcription quality meet or exceed the PoC criteria.
+- The user accounts for at least 60% of the total speaking time in a typical session.
+- At least 80% of sessions provide 1–2 actionable recommendations, based on the user's subjective assessment.
+- Feedback is generated within 15 seconds after the conversation ends in at least 90% of sessions.
+- Transcripts and feedback from all successfully completed sessions are saved and available for review.
+- Microphone, network, and external API errors are handled without losing previously saved session context.
+- The user completes at least 3 practice sessions per week for two consecutive weeks.
 
-## Подальший розвиток
+## Future Development
 
-**P1 — покращення основного сценарію**
+### P1 — Core Experience Improvements
 
-- Пропонування тем для розмови.
-    
-- Speaking Assistant — контекстна допомога за запитом користувача: підбір слів та виразів, початок і структура відповіді, допомога у формулюванні думки та перефразування питань.
-    
-- Персональний словник слів та виразів.
-    
-- Повторення помилок із попередніх сесій.
-    
-- Адаптація складності діалогу.
-    
+- Conversation topic suggestions.
+- **Speaking Assistant** — on-demand contextual assistance with vocabulary, expressions, sentence starters, response structure, expressing thoughts, and rephrasing questions.
+- Personal vocabulary of words and expressions.
+- Review and practice of errors from previous sessions.
+- Adaptive conversation difficulty.
 
-**P2 — спеціалізована практика**
+### P2 — Specialized Practice
 
-- Симуляція small talk.
-    
-- Симуляція робочих сценаріїв.
-    
-- Симуляція інтерв'ю під конкретну вакансію.
-    
-- Адаптивна розмовна практика — формування тем, питань і навчальних цілей на основі попередніх сесій, повторюваних мовних помилок, словникового запасу та труднощів користувача.
-    
+- Small talk simulations.
+- Workplace scenario simulations.
+- Job interview simulations tailored to specific job openings.
+- **Adaptive conversation practice** — generating topics, questions, and learning objectives based on previous sessions, recurring language errors, vocabulary, and the user's difficulties.
 
-**P3 — розширення навчального процесу**
+### P3 — Extended Learning Experience
 
-- Відстеження прогресу.
-    
-- Щоденні квізи.
-    
-- Довідник граматики та лексики.
-    
-- Персоналізовані плани тренувань.
-    
-- Асинхронний аналіз транскрипції під час сесії для накопичення результатів аналізу та скорочення часу генерації фінального фідбеку, без втручання в діалог.
-    
+- Learning progress tracking.
+- Daily quizzes.
+- Grammar and vocabulary reference materials.
+- Personalized practice plans.
+- Asynchronous transcript analysis during the session to accumulate findings and reduce final feedback generation time without interrupting the conversation.
 
-## Принципи продукту
+## Product Principles
 
-- **Speaking first** — пріоритет розмовної практики.
-    
-- **Conversation over examination** — природний діалог замість тестування.
-    
-- **Feedback over scoring** — конкретні рекомендації замість абстрактних оцінок.
-    
-- **Professional context** — орієнтація на реальні професійні ситуації.
-    
-- **Short and regular** — короткі регулярні тренування.
+- **Speaking first** — prioritize spoken language practice.
+- **Conversation over examination** — natural dialogue rather than formal testing.
+- **Feedback over scoring** — actionable recommendations rather than abstract scores.
+- **Professional context** — focus on real-world professional communication.
+- **Short and regular** — short, consistent practice sessions.

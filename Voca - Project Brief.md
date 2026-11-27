@@ -16,7 +16,7 @@ The AI acts primarily as a colleague during the conversation and as a tutor when
 
 1. The user enters or selects a conversation topic.
 2. The AI opens an approximately 10-minute voice conversation with a question relevant to the topic.
-3. The user responds in spoken English. Native macOS speech-to-text transcribes the response, and the app accumulates the conversation context locally. The AI uses that context to respond naturally, ask adaptive follow-up questions, and develop the topic. Native macOS text-to-speech plays the AI's replies. The conversation proceeds without real-time corrections.
+3. The user responds in spoken English. Native macOS speech-to-text transcribes the response, and the app accumulates the conversation context locally. The AI uses that context to respond naturally, ask adaptive follow-up questions, and develop the topic. Native macOS text-to-speech plays the AI's replies.
 4. After the conversation ends, the AI analyzes the locally accumulated session context and gives actionable feedback grounded in the transcript, focusing on word choice, sentence structures, and verb tenses.
 5. Session results are saved locally for future review.
 
@@ -34,9 +34,7 @@ Turn-based communication uses a cost-efficient speech-to-text (STT), large langu
 
 Native macOS tools handle STT and TTS. The Google Gemini API free tier is the primary LLM provider. Apple Foundation Models serves as the on-device fallback where available. The app streams LLM output to TTS so playback can begin before the full reply is generated.
 
-The user and the AI take turns speaking. The app accumulates the conversation context and transcript locally throughout the session. Language analysis and feedback generation are performed after the session ends. No real-time corrections are provided during the conversation.
-
-The desktop framework and backend stack remain undecided. Electron is excluded.
+The user and the AI take turns speaking. The app accumulates the conversation context and transcript locally throughout the session. Language analysis and feedback generation are performed after the session ends.
 
 ## Proof of Concept (PoC)
 

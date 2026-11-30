@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--color-canvas: #101521;
+	--color-panel: #171f2e;
+	--color-field: #111824;
+	--color-hover: #263347;
+	--color-line: #344359;
+	--color-ink: #f1f5fc;
+	--color-muted: #a7b7ce;
+	--color-accent: #84e3c3;
+	--color-accent-hover: #a2efd7;
+	--color-on-accent: #142a26;
+	--color-warning: #ffb6a7;
+	--color-warning-hover: #ffd1c8;
+	--grid-template-columns-session: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+	input[type="radio"] {
+		accent-color: var(--color-accent);
+	}
+}
+
+@utility grid-cols-session {
+	grid-template-columns: var(--grid-template-columns-session);
+}

@@ -1,0 +1,19 @@
+import { env } from 'node:process';
+import tailwind from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+const host = env.TAURI_DEV_HOST;
+
+export default defineConfig({
+	plugins: [react(), tailwind()],
+	resolve: { tsconfigPaths: true },
+	clearScreen: false,
+	server: {
+		port: 1420,
+		strictPort: true,
+		host: host || false,
+		hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
+		watch: { ignored: ['**/src-tauri/**'] },
+	},
+});

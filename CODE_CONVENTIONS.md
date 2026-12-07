@@ -5,13 +5,14 @@
 
 ## Formatting and Linting
 
-Biome handles formatting and linting. The Git `pre-commit` hook runs these checks before Git creates the commit.
+Biome handles formatting and linting. The Git `pre-commit` hook checks staged files, applies safe fixes, and stages those fixes before running tests.
 
 To run the checks manually, use these commands.
 
 ```sh
-bun run check     # Check formatting and linting
-bun run check:fix # Check and apply automatic fixes
+bun check        # Check formatting and linting across the project
+bun check:staged # Check staged files
+bun check:fix    # Check and apply automatic fixes
 ```
 
 ## Naming
@@ -26,3 +27,8 @@ bun run check:fix # Check and apply automatic fixes
 
 - Handle errors with an appropriate fallback or a clear error message, or propagate them to the caller. Never leave a `catch` block empty.
 - Use `console.log` only for temporary debugging. Remove those calls before committing.
+
+## Git
+
+- Use Conventional Commits for commit messages, such as `feat(session): restore playback` or `fix: handle empty transcripts`. The Git `commit-msg` hook checks the message with Commitlint.
+- You can use `bun commit` as an interactive alternative to `git commit`. Commitizen guides you through writing the message and creates the commit with the usual Git hooks.

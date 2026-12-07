@@ -37,6 +37,6 @@
 
 ## Verify changes
 
-- After code changes, run `bun run check`. Apply safe Biome fixes to edited files with `bun run check:fix <paths>`, resolve diagnostics introduced by the change, and review the diff.
-- For frontend code, also run `bun run test:frontend` and `bun run build`. For Rust or native code, run `bun run test:rust`.
+- After code changes, run `bun check`. Apply safe Biome fixes to edited files with `bun check:fix <paths>`, resolve diagnostics introduced by the change, and review the diff.
+- For frontend code, also run `bun test:frontend` and `bun build`. For Rust or native code, run `bun test:rust`.
 - For microphone, transcription, or playback changes, use the README setup to start the macOS app and select **Local demo**. Record and stop a reply, confirm the transcript appears and playback completes, then end and reopen the session. Report which checks passed and which remain pending.

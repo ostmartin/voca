@@ -26,12 +26,12 @@ Read the [CODE_CONVENTIONS](./CODE_CONVENTIONS.md) before implementing any logic
 Run both commands from the repository root.
 
 ```
-bun run setup
-bun run dev
+bun setup
+bun dev
 ```
 
 ### Optional
 
-- `bun run dev:web` opens a text-only demo at the printed URL.
-- `export GEMINI_API_KEY='your-key'` before `bun run dev`, then choose **Gemini**.
+- `bun dev:web` opens a text-only demo at the printed URL.
+- `export GEMINI_API_KEY='your-key'` before `bun dev`, then choose **Gemini**.
 - `VOCA_GEMINI_MODEL` overrides `gemini-3.1-flash-lite`. Use a model with streaming and structured output.

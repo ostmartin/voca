@@ -1,0 +1,14 @@
+pre-commit:
+  jobs:
+    - name: biome
+      run: bun run biome check --write --files-ignore-unknown=true --no-errors-on-unmatched -- {staged_files}
+      stage_fixed: true
+    - name: frontend-tests
+      run: bun run test:frontend
+    - name: rust-tests
+      run: bun run test:rust
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: bun run --bun commitlint --edit

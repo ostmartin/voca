@@ -9,9 +9,7 @@
 		/* Bundler mode */
 		"moduleResolution": "bundler",
 		"paths": {
-			"@/app": ["./src/app/index.ts"],
-			"@/screens": ["./src/screens/index.ts"],
-			"@/features": ["./src/features/index.ts"]
+			"@/*": ["./src/*"]
 		},
 		"allowImportingTsExtensions": true,
 		"resolveJsonModule": true,

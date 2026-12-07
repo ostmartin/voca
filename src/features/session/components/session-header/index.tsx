@@ -3,17 +3,17 @@ import type { Session } from '../../types';
 import { SessionClock } from '../session-clock';
 
 export function SessionHeader({ session, phase }: { session: Session; phase: PHASE }) {
-	const recording = phase === PHASE.RECORDING;
+	const RECORDING = phase === PHASE.recording;
 	return (
 		<div className="flex items-start justify-between gap-4">
 			<div className="min-w-0">
 				<p
 					role="status"
-					className={`mb-2 flex items-center gap-2 text-sm font-semibold ${recording ? 'text-warning' : 'text-accent'}`}
+					className={`mb-2 flex items-center gap-2 text-sm font-semibold ${RECORDING ? 'text-warning' : 'text-accent'}`}
 				>
 					<span
 						aria-hidden="true"
-						className={`size-2 rounded-full bg-current ${recording ? 'motion-safe:animate-pulse' : ''}`}
+						className={`size-2 rounded-full bg-current ${RECORDING ? 'motion-safe:animate-pulse' : ''}`}
 					/>
 					{STATUS[phase]}
 				</p>

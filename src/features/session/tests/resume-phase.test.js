@@ -6,7 +6,7 @@ import { resumePhase } from '../helpers/resume-phase';
 const SESSION = {
 	id: 'test-session',
 	topic: 'Explain a decision',
-	mode: SESSION_MODE.DEMO,
+	mode: SESSION_MODE.demo,
 	model: null,
 	startedAt: 1,
 	endedAt: null,
@@ -18,24 +18,24 @@ const SESSION = {
 };
 
 test('restores setup when there is no active session', () => {
-	expect(resumePhase(null)).toBe(PHASE.SETUP);
+	expect(resumePhase(null)).toBe(PHASE.setup);
 });
 
 test('retries a reply when the session ends on a learner turn', () => {
-	const session = { ...SESSION, turns: [{ speaker: SPEAKER.LEARNER, text: 'I chose the simpler approach.' }] };
-	expect(resumePhase(session)).toBe(PHASE.RETRY_REPLY);
+	const RESTORED_SESSION = { ...SESSION, turns: [{ speaker: SPEAKER.learner, text: 'I chose the simpler approach.' }] };
+	expect(resumePhase(RESTORED_SESSION)).toBe(PHASE.retryReply);
 });
 
 test("restores the learner's turn after a colleague reply", () => {
-	const session = { ...SESSION, turns: [{ speaker: SPEAKER.COLLEAGUE, text: 'What did you choose?' }] };
-	expect(resumePhase(session)).toBe(PHASE.READY);
+	const RESTORED_SESSION = { ...SESSION, turns: [{ speaker: SPEAKER.colleague, text: 'What did you choose?' }] };
+	expect(resumePhase(RESTORED_SESSION)).toBe(PHASE.ready);
 });
 
 test('retries feedback for an ended session without a review', () => {
-	expect(resumePhase({ ...SESSION, endedAt: 2 })).toBe(PHASE.RETRY_REVIEW);
+	expect(resumePhase({ ...SESSION, endedAt: 2 })).toBe(PHASE.retryReview);
 });
 
 test('restores a finished review', () => {
-	const feedback = { corrections: [], alternatives: [], recommendation: 'Give one concrete example next time.' };
-	expect(resumePhase({ ...SESSION, endedAt: 2, feedback })).toBe(PHASE.COMPLETE);
+	const FEEDBACK = { corrections: [], alternatives: [], recommendation: 'Give one concrete example next time.' };
+	expect(resumePhase({ ...SESSION, endedAt: 2, feedback: FEEDBACK })).toBe(PHASE.complete);
 });

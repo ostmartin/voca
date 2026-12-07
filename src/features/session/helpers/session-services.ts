@@ -16,21 +16,21 @@ export function geminiModel(): Promise<string> {
 }
 
 export async function getReply(session: Session, onText: (text: string) => void): Promise<ColleagueReply> {
-	if (session.mode === SESSION_MODE.DEMO) {
-		const text = demoReply(session.topic, session.turns);
-		onText(text);
-		return { text, usage: null };
+	if (session.mode === SESSION_MODE.demo) {
+		const TEXT = demoReply(session.topic, session.turns);
+		onText(TEXT);
+		return { text: TEXT, usage: null };
 	}
-	const deltas = new Channel<string>(onText);
+	const DELTAS = new Channel<string>(onText);
 	try {
-		return await invoke('colleague_reply', { topic: session.topic, turns: transcript(session), deltas });
+		return await invoke('colleague_reply', { topic: session.topic, turns: transcript(session), deltas: DELTAS });
 	} finally {
-		deltas.onmessage = () => {};
+		DELTAS.onmessage = () => {};
 	}
 }
 
 export function getFeedback(session: Session): Promise<TutorReview> {
-	if (session.mode === SESSION_MODE.DEMO) {
+	if (session.mode === SESSION_MODE.demo) {
 		return Promise.resolve({ feedback: demoFeedback(session.turns), usage: null });
 	}
 	return invoke('tutor_feedback', { topic: session.topic, turns: transcript(session) });

@@ -13,18 +13,18 @@ const COST_DECIMAL_PLACES = 5;
 
 export function Measurements({ session }: { session: Session }) {
 	const { replyLatencies, usage, callsWithoutUsage, model } = session;
-	const recorded = replyLatencies.length;
-	const unmeasured = session.turns.filter(({ input }) => input === TURN_INPUT.VOICE).length - recorded;
-	const withinTarget = replyLatencies.filter(
+	const RECORDED = replyLatencies.length;
+	const UNMEASURED = session.turns.filter(({ input }) => input === TURN_INPUT.voice).length - RECORDED;
+	const WITHIN_TARGET = replyLatencies.filter(
 		(milliseconds) => milliseconds <= LATENCY_TARGET_SECONDS * MILLISECONDS_PER_SECOND,
 	).length;
-	const input = usage.reduce((total, call) => total + call.promptTokenCount, 0);
-	const output = usage.reduce((total, call) => total + call.candidatesTokenCount + call.thoughtsTokenCount, 0);
-	const cached = usage.reduce((total, call) => total + call.cachedContentTokenCount, 0);
-	const cost =
-		((input - cached) * STANDARD_TEXT_RATES.input +
-			cached * STANDARD_TEXT_RATES.cached +
-			output * STANDARD_TEXT_RATES.output) /
+	const INPUT = usage.reduce((total, call) => total + call.promptTokenCount, 0);
+	const OUTPUT = usage.reduce((total, call) => total + call.candidatesTokenCount + call.thoughtsTokenCount, 0);
+	const CACHED = usage.reduce((total, call) => total + call.cachedContentTokenCount, 0);
+	const COST =
+		((INPUT - CACHED) * STANDARD_TEXT_RATES.input +
+			CACHED * STANDARD_TEXT_RATES.cached +
+			OUTPUT * STANDARD_TEXT_RATES.output) /
 		TOKENS_PER_MILLION;
 
 	return (
@@ -34,12 +34,12 @@ export function Measurements({ session }: { session: Session }) {
 				<div>
 					<dt className="font-semibold text-ink">Voice response latency</dt>
 					<dd>
-						{recorded
-							? `${withinTarget} of ${recorded} measured turns within ${LATENCY_TARGET_SECONDS} seconds`
+						{RECORDED
+							? `${WITHIN_TARGET} of ${RECORDED} measured turns within ${LATENCY_TARGET_SECONDS} seconds`
 							: 'No recorded voice turns yet.'}
 					</dd>
-					{unmeasured > 0 && <dd>{unmeasured} transcribed voice turns without a latency sample</dd>}
-					{recorded > 0 && (
+					{UNMEASURED > 0 && <dd>{UNMEASURED} transcribed voice turns without a latency sample</dd>}
+					{RECORDED > 0 && (
 						<dd>
 							{replyLatencies
 								.map((time) => `${(time / MILLISECONDS_PER_SECOND).toFixed(LATENCY_DECIMAL_PLACES)}s`)
@@ -51,11 +51,11 @@ export function Measurements({ session }: { session: Session }) {
 					<div>
 						<dt className="font-semibold text-ink">{model} usage</dt>
 						<dd>
-							{usage.length} metered calls · {input} input tokens ({cached} cached) · {output} output and thinking
+							{usage.length} metered calls · {INPUT} input tokens ({CACHED} cached) · {OUTPUT} output and thinking
 							tokens
 						</dd>
 						{model === STANDARD_TEXT_MODEL && usage.length > 0 && (
-							<dd>Estimated paid-tier cost for metered calls: ${cost.toFixed(COST_DECIMAL_PLACES)} USD</dd>
+							<dd>Estimated paid-tier cost for metered calls: ${COST.toFixed(COST_DECIMAL_PLACES)} USD</dd>
 						)}
 						{callsWithoutUsage > 0 && <dd>{callsWithoutUsage} attempts without usage data</dd>}
 					</div>

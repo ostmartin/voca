@@ -5,9 +5,9 @@ import { TextReply } from './components/text-reply';
 
 export function TurnControls({ practice }: { practice: ReturnType<typeof useSession> }) {
 	const { active, phase, desktop, record, stop, send, finish, retryReply, reset } = practice;
-	const hasLearnerTurn = active?.turns.some(({ speaker }) => speaker === SPEAKER.LEARNER);
-	if (phase === PHASE.COMPLETE) return <Action onClick={reset}>New session</Action>;
-	if (phase === PHASE.RECORDING) {
+	const HAS_LEARNER_TURN = active?.turns.some(({ speaker }) => speaker === SPEAKER.learner);
+	if (phase === PHASE.complete) return <Action onClick={reset}>New session</Action>;
+	if (phase === PHASE.recording) {
 		return (
 			<div className="flex flex-wrap items-center gap-3">
 				<Action
@@ -20,12 +20,12 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 			</div>
 		);
 	}
-	if (phase === PHASE.RETRY_REVIEW) return <Action onClick={finish}>Retry feedback</Action>;
-	if (phase === PHASE.RETRY_REPLY) {
+	if (phase === PHASE.retryReview) return <Action onClick={finish}>Retry feedback</Action>;
+	if (phase === PHASE.retryReply) {
 		return (
 			<div className="flex flex-wrap gap-3">
 				<Action onClick={retryReply}>Retry colleague reply</Action>
-				{hasLearnerTurn && (
+				{HAS_LEARNER_TURN && (
 					<Action
 						variant="secondary"
 						onClick={finish}
@@ -33,7 +33,7 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 						End and get feedback
 					</Action>
 				)}
-				{!hasLearnerTurn && (
+				{!HAS_LEARNER_TURN && (
 					<Action
 						variant="secondary"
 						onClick={reset}
@@ -44,7 +44,7 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 			</div>
 		);
 	}
-	if (phase !== PHASE.READY) return null;
+	if (phase !== PHASE.ready) return null;
 	return (
 		<div className="space-y-4">
 			<div className="flex flex-wrap gap-3">
@@ -52,7 +52,7 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 				<Action
 					variant="secondary"
 					onClick={finish}
-					disabled={!hasLearnerTurn}
+					disabled={!HAS_LEARNER_TURN}
 				>
 					End and get feedback
 				</Action>

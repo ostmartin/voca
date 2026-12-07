@@ -9,84 +9,84 @@ import { useRecording } from './use-recording';
 
 function addUsage(session: Session, usage: Usage | null): Session {
 	if (usage) return { ...session, usage: [...session.usage, usage] };
-	if (session.mode === SESSION_MODE.DEMO) return session;
+	if (session.mode === SESSION_MODE.demo) return session;
 	return { ...session, callsWithoutUsage: session.callsWithoutUsage + 1 };
 }
 
 export function useSession() {
-	const [store, setStore] = useState(readSessions);
-	const [phase, setPhase] = useState(() => resumePhase(store.active));
-	const [partial, setPartial] = useState('');
-	const [error, setError] = useState('');
-	const [storageError, setStorageError] = useState(false);
-	const recording = useRecording();
-	const [model, setModel] = useState<string | null>(null);
-	const desktop = isDesktop();
-	const active = store.active;
+	const [STORE, SET_STORE] = useState(readSessions);
+	const [CURRENT_PHASE, SET_PHASE] = useState(() => resumePhase(STORE.active));
+	const [PARTIAL, SET_PARTIAL] = useState('');
+	const [ERROR, SET_ERROR] = useState('');
+	const [STORAGE_ERROR, SET_STORAGE_ERROR] = useState(false);
+	const RECORDING = useRecording();
+	const [MODEL, SET_MODEL] = useState<string | null>(null);
+	const DESKTOP = isDesktop();
+	const ACTIVE = STORE.active;
 
 	useEffect(() => {
-		if (!desktop) return;
+		if (!DESKTOP) return;
 		let subscribed = true;
 		geminiModel()
 			.then((name) => {
-				if (subscribed) setModel(name);
+				if (subscribed) SET_MODEL(name);
 			})
 			.catch(() => {
-				if (subscribed) setError('Could not load the desktop model settings.');
+				if (subscribed) SET_ERROR('Could not load the desktop model settings.');
 			});
 		return () => {
 			subscribed = false;
 		};
-	}, [desktop]);
+	}, [DESKTOP]);
 
 	function save(session: Session | null) {
-		const history = session?.feedback
-			? [session, ...store.history.filter(({ id }) => id !== session.id)].sort((a, b) => b.startedAt - a.startedAt)
-			: store.history;
-		const next = { active: session, history };
-		setStore(next);
-		setStorageError(!writeSessions(next));
+		const HISTORY = session?.feedback
+			? [session, ...STORE.history.filter(({ id }) => id !== session.id)].sort((a, b) => b.startedAt - a.startedAt)
+			: STORE.history;
+		const NEXT = { active: session, history: HISTORY };
+		SET_STORE(NEXT);
+		SET_STORAGE_ERROR(!writeSessions(NEXT));
 	}
 
 	async function requestReply(session: Session, stoppedAt?: number) {
-		setPhase(PHASE.THINKING);
-		setError('');
+		SET_PHASE(PHASE.thinking);
+		SET_ERROR('');
 		let displayed = '';
-		const playback = createStreamPlayback(desktop, () => setPhase(PHASE.SPEAKING));
+		const PLAYBACK = createStreamPlayback(DESKTOP, () => SET_PHASE(PHASE.speaking));
 		try {
-			const reply = await getReply(session, (delta) => {
+			const REPLY = await getReply(session, (delta) => {
 				displayed += delta;
-				setPartial(displayed);
-				playback.append(delta);
+				SET_PARTIAL(displayed);
+				PLAYBACK.append(delta);
 			});
-			const response = {
-				...addUsage(session, reply.usage),
-				turns: [...session.turns, { id: crypto.randomUUID(), speaker: SPEAKER.COLLEAGUE, text: reply.text.trim() }],
+			const RESPONSE = {
+				...addUsage(session, REPLY.usage),
+				turns: [...session.turns, { id: crypto.randomUUID(), speaker: SPEAKER.colleague, text: REPLY.text.trim() }],
 			};
-			setPartial('');
-			save(response);
-			const audio = await playback.complete(reply.text);
-			if (stoppedAt !== undefined && audio.startedAt !== null) {
-				save({ ...response, replyLatencies: [...response.replyLatencies, Math.max(0, audio.startedAt - stoppedAt)] });
+			SET_PARTIAL('');
+			save(RESPONSE);
+			const AUDIO = await PLAYBACK.complete(REPLY.text);
+			if (stoppedAt !== undefined && AUDIO.startedAt !== null) {
+				save({ ...RESPONSE, replyLatencies: [...RESPONSE.replyLatencies, Math.max(0, AUDIO.startedAt - stoppedAt)] });
 			}
-			if (audio.failed) setError('Could not play the full reply. You can read it in the transcript.');
-			setPhase(PHASE.READY);
+			if (AUDIO.failed) SET_ERROR('Could not play the full reply. You can read it in the transcript.');
+			SET_PHASE(PHASE.ready);
 		} catch (failure) {
-			await playback.discard();
-			setPartial('');
-			setError(errorMessage(failure));
+			await PLAYBACK.discard();
+			SET_PARTIAL('');
+			SET_ERROR(errorMessage(failure));
 			save(addUsage(session, null));
-			setPhase(PHASE.RETRY_REPLY);
+			SET_PHASE(PHASE.retryReply);
 		}
 	}
 
 	function start(topic: string, mode: SESSION_MODE) {
 		if (!topic.trim()) return;
-		const session: Session = {
+		const SESSION: Session = {
 			id: crypto.randomUUID(),
 			topic: topic.trim(),
 			mode,
-			model: mode === SESSION_MODE.GEMINI ? model : null,
+			model: mode === SESSION_MODE.gemini ? MODEL : null,
 			startedAt: Date.now(),
 			endedAt: null,
 			turns: [],
@@ -95,109 +95,109 @@ export function useSession() {
 			usage: [],
 			callsWithoutUsage: 0,
 		};
-		save(session);
-		void requestReply(session);
+		save(SESSION);
+		void requestReply(SESSION);
 	}
 
 	function acceptTurn(session: Session, text: string, stoppedAt?: number) {
-		const updated = {
+		const UPDATED = {
 			...session,
 			turns: [
 				...session.turns,
 				{
 					id: crypto.randomUUID(),
-					speaker: SPEAKER.LEARNER,
+					speaker: SPEAKER.learner,
 					text: text.trim(),
-					input: stoppedAt === undefined ? TURN_INPUT.TEXT : TURN_INPUT.VOICE,
+					input: stoppedAt === undefined ? TURN_INPUT.text : TURN_INPUT.voice,
 				},
 			],
 		};
-		save(updated);
-		return requestReply(updated, stoppedAt);
+		save(UPDATED);
+		return requestReply(UPDATED, stoppedAt);
 	}
 
 	async function record() {
-		if (phase !== PHASE.READY || !desktop || !active) return;
-		setError('');
-		setPhase(PHASE.PERMISSION);
+		if (CURRENT_PHASE !== PHASE.ready || !DESKTOP || !ACTIVE) return;
+		SET_ERROR('');
+		SET_PHASE(PHASE.permission);
 		try {
-			if (!(await recording.start(() => void transcribe(active)))) return;
-			setPhase(PHASE.RECORDING);
+			if (!(await RECORDING.start(() => void transcribe(ACTIVE)))) return;
+			SET_PHASE(PHASE.recording);
 		} catch (failure) {
-			setError(errorMessage(failure));
-			setPhase(PHASE.READY);
+			SET_ERROR(errorMessage(failure));
+			SET_PHASE(PHASE.ready);
 		}
 	}
 
 	async function transcribe(session: Session) {
-		const stoppedAt = Date.now();
-		const transcription = recording.stop();
-		if (!transcription) return;
-		setPhase(PHASE.TRANSCRIBING);
+		const STOPPED_AT = Date.now();
+		const TRANSCRIPTION = RECORDING.stop();
+		if (!TRANSCRIPTION) return;
+		SET_PHASE(PHASE.transcribing);
 		try {
-			const text = await transcription;
-			if (text.trim()) {
-				await acceptTurn(session, text, stoppedAt);
+			const TEXT = await TRANSCRIPTION;
+			if (TEXT.trim()) {
+				await acceptTurn(session, TEXT, STOPPED_AT);
 				return;
 			}
-			setError('No speech was recognized. Try recording again or type your reply.');
+			SET_ERROR('No speech was recognized. Try recording again or type your reply.');
 		} catch (failure) {
-			setError(errorMessage(failure));
+			SET_ERROR(errorMessage(failure));
 		}
-		setPhase(PHASE.READY);
+		SET_PHASE(PHASE.ready);
 	}
 
 	function stop() {
-		if (phase === PHASE.RECORDING && active) void transcribe(active);
+		if (CURRENT_PHASE === PHASE.recording && ACTIVE) void transcribe(ACTIVE);
 	}
 
 	function send(text: string) {
-		if (phase !== PHASE.READY || !active || !text.trim()) return;
-		void acceptTurn(active, text);
+		if (CURRENT_PHASE !== PHASE.ready || !ACTIVE || !text.trim()) return;
+		void acceptTurn(ACTIVE, text);
 	}
 
 	async function finish() {
-		if (!active?.turns.some(({ speaker }) => speaker === SPEAKER.LEARNER)) return;
-		const session = { ...active, endedAt: active.endedAt ?? Date.now() };
-		save(session);
-		setPhase(PHASE.REVIEWING);
-		setError('');
+		if (!ACTIVE?.turns.some(({ speaker }) => speaker === SPEAKER.learner)) return;
+		const SESSION = { ...ACTIVE, endedAt: ACTIVE.endedAt ?? Date.now() };
+		save(SESSION);
+		SET_PHASE(PHASE.reviewing);
+		SET_ERROR('');
 		try {
-			const result = await getFeedback(session);
-			save({ ...addUsage(session, result.usage), feedback: result.feedback });
-			setPhase(PHASE.COMPLETE);
+			const RESULT = await getFeedback(SESSION);
+			save({ ...addUsage(SESSION, RESULT.usage), feedback: RESULT.feedback });
+			SET_PHASE(PHASE.complete);
 		} catch (failure) {
-			save(addUsage(session, null));
-			setError(errorMessage(failure));
-			setPhase(PHASE.RETRY_REVIEW);
+			save(addUsage(SESSION, null));
+			SET_ERROR(errorMessage(failure));
+			SET_PHASE(PHASE.retryReview);
 		}
 	}
 
 	function retryReply() {
-		if (phase === PHASE.RETRY_REPLY && active) void requestReply(active);
+		if (CURRENT_PHASE === PHASE.retryReply && ACTIVE) void requestReply(ACTIVE);
 	}
 
 	function reset() {
 		save(null);
-		setError('');
-		setPhase(PHASE.SETUP);
+		SET_ERROR('');
+		SET_PHASE(PHASE.setup);
 	}
 
 	function openSaved(session: Session) {
 		save(session);
-		setError('');
-		setPhase(PHASE.COMPLETE);
+		SET_ERROR('');
+		SET_PHASE(PHASE.complete);
 	}
 
 	return {
-		active,
-		history: store.history,
-		phase,
-		partial,
-		error,
-		storageError,
-		desktop,
-		model,
+		active: ACTIVE,
+		history: STORE.history,
+		phase: CURRENT_PHASE,
+		partial: PARTIAL,
+		error: ERROR,
+		storageError: STORAGE_ERROR,
+		desktop: DESKTOP,
+		model: MODEL,
 		start,
 		record,
 		stop,

@@ -3,22 +3,22 @@ import { SESSION_MODE } from '../../constants';
 import type { Session } from '../../types';
 
 export function Review({ session }: { session: Session }) {
-	const titleId = useId();
+	const TITLE_ID = useId();
 	const { feedback } = session;
 	if (!feedback) return null;
 	return (
 		<section
-			aria-labelledby={titleId}
+			aria-labelledby={TITLE_ID}
 			className="space-y-5"
 		>
 			<div>
 				<h2
-					id={titleId}
+					id={TITLE_ID}
 					className="text-2xl font-semibold"
 				>
 					Session feedback
 				</h2>
-				{session.mode === SESSION_MODE.DEMO && (
+				{session.mode === SESSION_MODE.demo && (
 					<p className="mt-1 text-sm text-muted">Sample feedback from the local demo.</p>
 				)}
 			</div>

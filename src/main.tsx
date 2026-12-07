@@ -3,10 +3,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/app';
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Voca could not find the application root.');
+const ROOT = document.getElementById('root');
+if (!ROOT) throw new Error('Voca could not find the application root.');
 
-createRoot(root).render(
+createRoot(ROOT).render(
 	<StrictMode>
 		<App />
 	</StrictMode>,

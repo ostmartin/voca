@@ -14,11 +14,11 @@ function restoreTurns(session: StoredSession): Session {
 
 export function readSessions(): SessionStore {
 	try {
-		const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-		if (raw) {
-			const store: StoredSessions = JSON.parse(raw);
-			if (Array.isArray(store.history) && (store.active === null || Array.isArray(store.active?.turns))) {
-				return { active: store.active && restoreTurns(store.active), history: store.history.map(restoreTurns) };
+		const RAW = localStorage.getItem(SESSION_STORAGE_KEY);
+		if (RAW) {
+			const STORE: StoredSessions = JSON.parse(RAW);
+			if (Array.isArray(STORE.history) && (STORE.active === null || Array.isArray(STORE.active?.turns))) {
+				return { active: STORE.active && restoreTurns(STORE.active), history: STORE.history.map(restoreTurns) };
 			}
 		}
 	} catch {

@@ -10,15 +10,15 @@ export function SavedSessions({
 	activeId?: string;
 	openSaved: (session: Session) => void;
 }) {
-	const historyTitleId = useId();
+	const HISTORY_TITLE_ID = useId();
 	if (history.length === 0) return null;
 	return (
 		<section
-			aria-labelledby={historyTitleId}
+			aria-labelledby={HISTORY_TITLE_ID}
 			className="border-t border-line pt-4"
 		>
 			<h2
-				id={historyTitleId}
+				id={HISTORY_TITLE_ID}
 				className="mb-2 font-semibold"
 			>
 				Saved sessions

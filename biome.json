@@ -70,6 +70,12 @@
 						"conventions": [
 							{
 								"selector": {
+									"kind": "const"
+								},
+								"formats": ["CONSTANT_CASE"]
+							},
+							{
+								"selector": {
 									"kind": "enum"
 								},
 								"formats": ["CONSTANT_CASE"]
@@ -78,7 +84,7 @@
 								"selector": {
 									"kind": "enumMember"
 								},
-								"formats": ["CONSTANT_CASE"]
+								"formats": ["camelCase"]
 							},
 							{
 								"selector": {
@@ -149,7 +155,7 @@
 			}
 		},
 		{
-			"includes": ["src/features/**", "src/screens/**", "src/shared/**"],
+			"includes": ["src/**"],
 			"linter": {
 				"rules": {
 					"style": {

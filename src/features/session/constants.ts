@@ -1,30 +1,30 @@
 export enum SESSION_MODE {
-	GEMINI = 'gemini',
-	DEMO = 'demo',
+	gemini = 'gemini',
+	demo = 'demo',
 }
 
 export enum SPEAKER {
-	LEARNER = 'learner',
-	COLLEAGUE = 'colleague',
+	learner = 'learner',
+	colleague = 'colleague',
 }
 
 export enum TURN_INPUT {
-	VOICE = 'voice',
-	TEXT = 'text',
+	voice = 'voice',
+	text = 'text',
 }
 
 export enum PHASE {
-	SETUP = 'setup',
-	THINKING = 'thinking',
-	SPEAKING = 'speaking',
-	READY = 'ready',
-	PERMISSION = 'permission',
-	RECORDING = 'recording',
-	TRANSCRIBING = 'transcribing',
-	RETRY_REPLY = 'retry-reply',
-	REVIEWING = 'reviewing',
-	RETRY_REVIEW = 'retry-review',
-	COMPLETE = 'complete',
+	setup = 'setup',
+	thinking = 'thinking',
+	speaking = 'speaking',
+	ready = 'ready',
+	permission = 'permission',
+	recording = 'recording',
+	transcribing = 'transcribing',
+	retryReply = 'retry-reply',
+	reviewing = 'reviewing',
+	retryReview = 'retry-review',
+	complete = 'complete',
 }
 
 export const TOPICS = [
@@ -38,17 +38,17 @@ export const STANDARD_TEXT_MODEL = 'gemini-3.1-flash-lite';
 export const TOKENS_PER_MILLION = 1_000_000;
 export const STANDARD_TEXT_RATES = { input: 0.25, cached: 0.025, output: 1.5 };
 export const STATUS: Record<PHASE, string> = {
-	[PHASE.SETUP]: 'Ready to start',
-	[PHASE.THINKING]: 'Colleague is thinking',
-	[PHASE.SPEAKING]: 'Colleague is speaking',
-	[PHASE.READY]: 'Your turn',
-	[PHASE.PERMISSION]: 'Waiting for microphone access',
-	[PHASE.RECORDING]: 'Recording your reply',
-	[PHASE.TRANSCRIBING]: 'Transcribing your reply',
-	[PHASE.RETRY_REPLY]: 'Reply interrupted',
-	[PHASE.REVIEWING]: 'Preparing your feedback',
-	[PHASE.RETRY_REVIEW]: 'Feedback interrupted',
-	[PHASE.COMPLETE]: 'Session complete',
+	[PHASE.setup]: 'Ready to start',
+	[PHASE.thinking]: 'Colleague is thinking',
+	[PHASE.speaking]: 'Colleague is speaking',
+	[PHASE.ready]: 'Your turn',
+	[PHASE.permission]: 'Waiting for microphone access',
+	[PHASE.recording]: 'Recording your reply',
+	[PHASE.transcribing]: 'Transcribing your reply',
+	[PHASE.retryReply]: 'Reply interrupted',
+	[PHASE.reviewing]: 'Preparing your feedback',
+	[PHASE.retryReview]: 'Feedback interrupted',
+	[PHASE.complete]: 'Session complete',
 };
 
 export const RECORDING_LIMIT_MS = 55_000;

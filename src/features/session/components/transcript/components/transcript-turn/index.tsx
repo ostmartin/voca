@@ -1,11 +1,11 @@
 import { SPEAKER } from '../../../../constants';
 
 export function TranscriptTurn({ speaker, text }: { speaker: SPEAKER; text: string }) {
-	const learner = speaker === SPEAKER.LEARNER;
+	const LEARNER = speaker === SPEAKER.learner;
 	return (
 		<li className="min-w-0 border-l border-line py-1 pl-4">
-			<p className={`mb-1 text-xs font-semibold ${learner ? 'text-muted' : 'text-accent'}`}>
-				{learner ? 'You' : 'Colleague'}
+			<p className={`mb-1 text-xs font-semibold ${LEARNER ? 'text-muted' : 'text-accent'}`}>
+				{LEARNER ? 'You' : 'Colleague'}
 			</p>
 			<p className="wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed">{text}</p>
 		</li>

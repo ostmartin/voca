@@ -2,54 +2,36 @@
 
 Voca is a macOS-first app that helps engineers prepare for international roles by practicing spoken English. It gives them a way to rehearse conversations about engineering work when they don't have an English-speaking colleague to practice with.
 
-## MVP
-
-- Start a turn-based voice session on a work topic. The AI plays an engineering colleague, responds naturally to what the learner says, and asks relevant follow-up questions to keep the conversation going for about 10 minutes.
-- After the session, get feedback grounded in the learner's own words. It highlights up to three significant grammar or word-choice mistakes with brief explanations, suggests more natural phrasing where the transcript supports it, and gives one actionable recommendation for the next session.
-
 ## Project structure
 
-Proposed Tauri layout.
+| Folder                     | What it is                      |
+| -------------------------- | ------------------------------- |
+| [`src/`](src/)             | React frontend                  |
+| [`src-tauri/`](src-tauri/) | Tauri backend for the macOS app |
 
-```text
-src/
-    app/               App shell, navigation, and setup
-    screens/           Top-level views that compose features
-    features/          Feature UI, state, behavior, and tests
-    shared/
-        helpers/       Purpose-named helpers shared across features
-        ui/            Shared UI components
-        constants/     Shared constants
-        theme/         Theme definitions
-src-tauri/
-    src/               Rust entry points, commands, and backend modules
-```
+Read the [CODE_CONVENTIONS](./CODE_CONVENTIONS.md) before implementing any logic.
 
 ## Run locally
 
-Use macOS 13 or later, Xcode Command Line Tools, stable Rust, Bun 1.4+, and Node.js 22.12+. The English (US) speech recognizer must support on-device recognition. Allow microphone and speech recognition access when macOS prompts.
+### Requirements
 
-```sh
+- macOS 13 or later (development on macOS 26.3)
+- Xcode Command Line Tools 26.1 or Xcode 26.1.1
+- Rust 1.100.0 via rustup
+- Bun 1.4.5
+- On-device speech recognition for English (US)
+
+### Start the desktop app
+
+Run both commands from the repository root.
+
+```
 bun run setup
 bun run dev
 ```
 
-Choose **Local demo** in the desktop app to try native recording and playback with scripted replies and sample feedback. For a text-only browser demo, run `bun run dev:web` and open the Vite URL.
+### Optional
 
-For a live conversation, set `GEMINI_API_KEY` in the shell that launches Voca and choose **Gemini**. The default model is `gemini-3.1-flash-lite`. Set `VOCA_GEMINI_MODEL` to override it with a model that supports streaming and structured output.
-
-```sh
-export GEMINI_API_KEY='your-key'
-bun run dev
-```
-
-## Verify locally
-
-```sh
-bunx --no-install biome check
-bun test src/features
-bun run build
-cargo test --manifest-path src-tauri/Cargo.toml
-```
-
-For a manual voice check, start the desktop app on macOS and choose **Local demo**. Allow microphone and speech recognition access, record an English reply, and stop it. Check that the transcript appears, playback finishes before the next recording is enabled, and the latency is shown under **Session measurements**. End the session, then reopen it from **Saved sessions**.
+- `bun run dev:web` opens a text-only demo at the printed URL.
+- `export GEMINI_API_KEY='your-key'` before `bun run dev`, then choose **Gemini**.
+- `VOCA_GEMINI_MODEL` overrides `gemini-3.1-flash-lite`. Use a model with streaming and structured output.

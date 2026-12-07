@@ -10,9 +10,9 @@ import { PHASE } from './constants';
 import { useSession } from './helpers/use-session';
 
 export function SessionPanel() {
-	const stepsTitleId = useId();
-	const practice = useSession();
-	const { active, history, phase, partial, error, storageError, desktop, model, start, openSaved } = practice;
+	const STEPS_TITLE_ID = useId();
+	const PRACTICE = useSession();
+	const { active, history, phase, partial, error, storageError, desktop, model, start, openSaved } = PRACTICE;
 
 	return (
 		<div className="grid items-start gap-5 lg:grid-cols-session">
@@ -27,7 +27,7 @@ export function SessionPanel() {
 								session={active}
 								phase={phase}
 							/>
-							<TurnControls practice={practice} />
+							<TurnControls practice={PRACTICE} />
 						</>
 					) : (
 						<Setup
@@ -67,9 +67,9 @@ export function SessionPanel() {
 						partial={partial}
 					/>
 				) : (
-					<section aria-labelledby={stepsTitleId}>
+					<section aria-labelledby={STEPS_TITLE_ID}>
 						<h2
-							id={stepsTitleId}
+							id={STEPS_TITLE_ID}
 							className="text-lg font-semibold"
 						>
 							How practice works
@@ -81,7 +81,7 @@ export function SessionPanel() {
 						</ol>
 					</section>
 				)}
-				{(phase === PHASE.SETUP || phase === PHASE.COMPLETE) && (
+				{(phase === PHASE.setup || phase === PHASE.complete) && (
 					<SavedSessions
 						history={history}
 						activeId={active?.id}

@@ -12,13 +12,13 @@ export function Setup({
 	model: string | null;
 	onStart: (topic: string, mode: SESSION_MODE) => void;
 }) {
-	const topicId = useId();
-	const [topic, setTopic] = useState('');
-	const [mode, setMode] = useState(desktop ? SESSION_MODE.GEMINI : SESSION_MODE.DEMO);
+	const TOPIC_ID = useId();
+	const [TOPIC, SET_TOPIC] = useState('');
+	const [MODE, SET_MODE] = useState(desktop ? SESSION_MODE.gemini : SESSION_MODE.demo);
 
 	function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		onStart(topic, mode);
+		onStart(TOPIC, MODE);
 	}
 
 	return (
@@ -28,18 +28,18 @@ export function Setup({
 		>
 			<div className="space-y-2">
 				<label
-					htmlFor={topicId}
+					htmlFor={TOPIC_ID}
 					className="block text-sm font-semibold"
 				>
 					Conversation topic
 				</label>
 				<input
-					id={topicId}
+					id={TOPIC_ID}
 					className="w-full rounded-lg border border-line bg-field px-4 py-3 text-ink placeholder:text-muted"
-					value={topic}
+					value={TOPIC}
 					maxLength={180}
 					placeholder="e.g. Explaining a technical decision"
-					onChange={(event) => setTopic(event.currentTarget.value)}
+					onChange={(event) => SET_TOPIC(event.currentTarget.value)}
 					required
 				/>
 				<div className="flex flex-wrap gap-2">
@@ -47,9 +47,9 @@ export function Setup({
 						<button
 							type="button"
 							className="rounded-full border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-ink"
-							aria-pressed={topic === suggestion}
+							aria-pressed={TOPIC === suggestion}
 							key={suggestion}
-							onClick={() => setTopic(suggestion)}
+							onClick={() => SET_TOPIC(suggestion)}
 						>
 							{suggestion}
 						</button>
@@ -64,8 +64,8 @@ export function Setup({
 							<input
 								type="radio"
 								name="mode"
-								checked={mode === SESSION_MODE.GEMINI}
-								onChange={() => setMode(SESSION_MODE.GEMINI)}
+								checked={MODE === SESSION_MODE.gemini}
+								onChange={() => SET_MODE(SESSION_MODE.gemini)}
 							/>
 							Gemini
 						</label>
@@ -73,19 +73,19 @@ export function Setup({
 							<input
 								type="radio"
 								name="mode"
-								checked={mode === SESSION_MODE.DEMO}
-								onChange={() => setMode(SESSION_MODE.DEMO)}
+								checked={MODE === SESSION_MODE.demo}
+								onChange={() => SET_MODE(SESSION_MODE.demo)}
 							/>
 							Local demo
 						</label>
 					</div>
 				</fieldset>
 			)}
-			{desktop && mode === SESSION_MODE.GEMINI && (
+			{desktop && MODE === SESSION_MODE.gemini && (
 				<p className="text-sm text-muted">Gemini receives the topic and transcript. Audio stays on your Mac.</p>
 			)}
 			<div className="flex flex-wrap items-center gap-3">
-				<Action disabled={!topic.trim() || (mode === SESSION_MODE.GEMINI && model === null)}>Start practice</Action>
+				<Action disabled={!TOPIC.trim() || (MODE === SESSION_MODE.gemini && model === null)}>Start practice</Action>
 				<p className="text-xs text-muted">
 					{desktop ? 'Suggested duration: 10 minutes' : 'Browser demo · text input · sample feedback'}
 				</p>

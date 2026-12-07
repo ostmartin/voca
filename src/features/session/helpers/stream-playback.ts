@@ -14,8 +14,8 @@ export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
 			if (failed || discarded) return;
 			onSpeaking();
 			try {
-				const timestamp = await speak(text.trim());
-				startedAt ??= timestamp;
+				const TIMESTAMP = await speak(text.trim());
+				startedAt ??= TIMESTAMP;
 			} catch {
 				failed = true;
 			}
@@ -26,8 +26,8 @@ export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
 		received += delta;
 		buffer += delta;
 		// Keep the trailing sentence buffered until we see whitespace or the stream ends.
-		const sentences = buffer.match(/^.*?[.!?]["”’]?(?=\s)/s);
-		let sentence = sentences?.[0];
+		const SENTENCES = buffer.match(/^.*?[.!?]["”’]?(?=\s)/s);
+		let sentence = SENTENCES?.[0];
 		while (sentence) {
 			enqueue(sentence);
 			buffer = buffer.slice(sentence.length).trimStart();

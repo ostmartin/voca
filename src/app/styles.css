@@ -1,32 +1,72 @@
 @import "tailwindcss";
 
 @theme {
-	--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--color-canvas: #101521;
-	--color-panel: #171f2e;
-	--color-field: #111824;
-	--color-hover: #263347;
-	--color-line: #344359;
-	--color-ink: #f1f5fc;
-	--color-muted: #a7b7ce;
-	--color-accent: #84e3c3;
-	--color-accent-hover: #a2efd7;
-	--color-on-accent: #142a26;
-	--color-warning: #ffb6a7;
-	--color-warning-hover: #ffd1c8;
+	--font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--radius-card: 12px;
+	--spacing-sidebar: 224px;
+	--spacing-sidebar-collapsed: 72px;
+	--spacing-workspace: 1264px;
 	--grid-template-columns-session: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+@theme inline {
+	--color-canvas: var(--canvas);
+	--color-panel: var(--panel);
+	--color-field: var(--field);
+	--color-line: var(--line);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-accent: var(--accent);
+	--color-hover: var(--hover);
+	--color-action: var(--action);
+	--color-action-hover: color-mix(in srgb, var(--action) 85%, black);
+	--color-on-accent: #ffffff;
+	--color-placeholder: var(--placeholder);
+	--color-warning: var(--warning);
+	--color-warning-surface: var(--warning-surface);
+	--color-scrim: #17121c;
 }
 
 @layer base {
 	html {
-		color-scheme: dark;
+		color-scheme: light;
+		--canvas: #f8f6fa;
+		--panel: #ffffff;
+		--field: #f8f6fa;
+		--ink: #251b30;
+		--muted: #70677a;
+		--line: #e9e2ee;
+		--accent: #71358b;
+		--hover: #f0e5f5;
+		--action: #71358b;
+		--placeholder: #e9e2ee;
+		--warning: #9c3028;
+		--warning-surface: #fdf1ef;
 	}
+
+	html[data-theme="dark"] {
+		color-scheme: dark;
+		--canvas: #17121c;
+		--panel: #231b2c;
+		--field: #17121c;
+		--ink: #f4edf8;
+		--muted: #b8a9c4;
+		--line: #3a2d46;
+		--accent: #b88acb;
+		--hover: #382346;
+		--action: #9054a4;
+		--placeholder: #3a2d46;
+		--warning: #ffb6a7;
+		--warning-surface: #3c252a;
+	}
+
 	:focus-visible {
-		outline: 2px solid var(--color-accent);
+		outline: 2px solid var(--accent);
 		outline-offset: 3px;
 	}
+
 	input[type="radio"] {
-		accent-color: var(--color-accent);
+		accent-color: var(--accent);
 	}
 }
 

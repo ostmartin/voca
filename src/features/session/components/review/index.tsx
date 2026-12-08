@@ -1,27 +1,32 @@
 import { useId } from 'react';
+import { Card } from '@/shared';
 import { SESSION_MODE } from '../../constants';
 import type { Session } from '../../types';
 
-export function Review({ session }: { session: Session }) {
+export function Review({ session, showHeading = true }: { session: Session; showHeading?: boolean }) {
 	const TITLE_ID = useId();
 	const { feedback } = session;
 	if (!feedback) return null;
 	return (
 		<section
-			aria-labelledby={TITLE_ID}
+			aria-labelledby={showHeading ? TITLE_ID : undefined}
 			className="space-y-5"
 		>
-			<div>
-				<h2
-					id={TITLE_ID}
-					className="text-2xl font-semibold"
-				>
-					Session feedback
-				</h2>
-				{session.mode === SESSION_MODE.demo && (
-					<p className="mt-1 text-sm text-muted">Sample feedback from the local demo.</p>
-				)}
-			</div>
+			{(showHeading || session.mode === SESSION_MODE.demo) && (
+				<div>
+					{showHeading && (
+						<h2
+							id={TITLE_ID}
+							className="text-2xl font-semibold"
+						>
+							Session feedback
+						</h2>
+					)}
+					{session.mode === SESSION_MODE.demo && (
+						<p className="mt-1 text-sm text-muted">Sample feedback from the local demo.</p>
+					)}
+				</div>
+			)}
 			{feedback.corrections.length > 0 && (
 				<div className="space-y-2">
 					<h3 className="font-semibold">Corrections</h3>
@@ -59,10 +64,13 @@ export function Review({ session }: { session: Session }) {
 					</ul>
 				</div>
 			)}
-			<div className="rounded-lg border border-line bg-field p-4">
+			<Card
+				variant="subtle"
+				size="compact"
+			>
 				<h3 className="mb-1 font-semibold">Next practice</h3>
 				<p className="text-sm leading-relaxed text-muted">{feedback.recommendation}</p>
-			</div>
+			</Card>
 		</section>
 	);
 }

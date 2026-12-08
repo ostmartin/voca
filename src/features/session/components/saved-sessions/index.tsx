@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Button } from '@/shared';
 import type { Session } from '../../types';
 
 export function SavedSessions({
@@ -26,9 +27,9 @@ export function SavedSessions({
 			<ul className="max-h-48 space-y-1 overflow-y-auto">
 				{history.map((session) => (
 					<li key={session.id}>
-						<button
-							type="button"
-							className="w-full rounded-md px-2 py-2 text-left text-sm hover:bg-field"
+						<Button
+							variant="listItem"
+							size="compact"
 							aria-current={activeId === session.id ? 'true' : undefined}
 							onClick={() => openSaved(session)}
 						>
@@ -39,7 +40,7 @@ export function SavedSessions({
 							>
 								{new Date(session.startedAt).toLocaleString()}
 							</time>
-						</button>
+						</Button>
 					</li>
 				))}
 			</ul>

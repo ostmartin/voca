@@ -33,7 +33,17 @@
 - Follow Rust conventions. Keep Tauri commands thin and session rules separate from speech, playback, model calls, and storage.
 - Validate provider responses and use stable IPC error codes. Change the Rust command and TypeScript service together when an IPC payload changes.
 - Store sessions locally. Send only the transcript and context the model needs. Keep credentials and raw audio out of logs and Git.
-- Release microphone and playback resources on completion or cancellation.
+- Release microphone and playback resources on completion or cancellation.## Figma workflow
+
+## Figma workflow
+
+Design source: https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca
+
+- Use Figma MCP to inspect design context, variables, and components before implementation.
+- Reuse existing UI components and design tokens.
+- Follow project architecture and conventions.
+- Verify implementation against the Figma design.
+- Modify Figma designs only when explicitly requested.
 
 ## Verify changes
 

@@ -4,6 +4,8 @@
 src/
 ├── main.tsx           Mount the React app
 ├── app/               App shell, setup, and global styles
+├── hooks/             Custom hooks owned by the app or main entry point
+├── providers/         Custom providers mounted in App
 ├── screens/           Top-level views that compose features
 ├── features/          User-facing behavior, UI, and feature tests
 └── shared/            Product-agnostic building blocks

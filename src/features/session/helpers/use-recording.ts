@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { RECORDING_LIMIT_MS } from '../constants';
-import { startRecording, stopRecording } from './voice-services';
+import { startRecording, stopRecording } from '../services/voice-services';
 
 export function useRecording() {
 	const MOUNTED = useRef(false);

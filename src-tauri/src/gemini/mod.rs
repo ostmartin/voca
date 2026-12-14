@@ -1,3 +1,5 @@
+pub(crate) mod commands;
+
 use crate::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -6,20 +8,20 @@ use std::{env, time::Duration};
 const DEFAULT_MODEL: &str = "gemini-3.1-flash-lite";
 const API: &str = "https://generativelanguage.googleapis.com/v1beta/models";
 
-#[derive(Deserialize, Serialize, specta::Type)]
+#[derive(Clone, Copy, Deserialize, PartialEq, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
-enum Speaker {
+pub(crate) enum Speaker {
     Learner,
     Colleague,
 }
 
 #[derive(Deserialize, Serialize, specta::Type)]
 pub struct Turn {
-    speaker: Speaker,
-    text: String,
+    pub(crate) speaker: Speaker,
+    pub(crate) text: String,
 }
 
-#[derive(Default, Deserialize, Serialize, specta::Type)]
+#[derive(Clone, Default, Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Usage {
     prompt_token_count: u32,
@@ -57,8 +59,8 @@ struct Part {
 
 #[derive(Default, Serialize, specta::Type)]
 pub struct Reply {
-    text: String,
-    usage: Option<Usage>,
+    pub(crate) text: String,
+    pub(crate) usage: Option<Usage>,
 }
 
 impl Reply {
@@ -99,30 +101,40 @@ impl Reply {
     }
 }
 
-#[derive(Deserialize, Serialize, specta::Type)]
+#[derive(Clone, Deserialize, Serialize, specta::Type)]
 struct Finding {
     original: String,
     replacement: String,
     explanation: String,
 }
 
-#[derive(Deserialize, Serialize, specta::Type)]
-struct Alternative {
-    original: String,
-    replacement: String,
+#[derive(Clone, Deserialize, Serialize, specta::Type)]
+pub(crate) struct Alternative {
+    pub(crate) original: String,
+    pub(crate) replacement: String,
 }
 
-#[derive(Deserialize, Serialize, specta::Type)]
+#[derive(Clone, Deserialize, Serialize, specta::Type)]
 pub struct Feedback {
     corrections: Vec<Finding>,
     alternatives: Vec<Alternative>,
     recommendation: String,
 }
 
+impl Feedback {
+    pub(crate) fn demo(alternatives: Vec<Alternative>, recommendation: String) -> Self {
+        Self {
+            corrections: Vec::new(),
+            alternatives,
+            recommendation,
+        }
+    }
+}
+
 #[derive(Serialize, specta::Type)]
 pub struct Review {
-    feedback: Feedback,
-    usage: Option<Usage>,
+    pub(crate) feedback: Feedback,
+    pub(crate) usage: Option<Usage>,
 }
 
 struct Gemini {

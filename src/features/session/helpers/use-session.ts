@@ -1,32 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReplyEvent_Serialize, SessionResult_Serialize, SessionView_Serialize } from '@/ipc/speaking-session';
 import { PHASE, SESSION_MODE, SPEAKER, TURN_INPUT } from '../constants';
-import type { Session, Usage } from '../types';
+import {
+	errorMessage,
+	finishSession,
+	geminiModel,
+	getDesktopReply,
+	isDesktop,
+	loadDesktopSessions,
+	recordReplyLatency,
+	selectSession,
+} from '../services/session-services';
+import type { Session, SessionStore } from '../types';
+import { demoFeedback, demoReply } from './demo-colleague';
 import { resumePhase } from './resume-phase';
-import { errorMessage, geminiModel, getFeedback, getReply, isDesktop } from './session-services';
 import { readSessions, writeSessions } from './session-store';
 import { createStreamPlayback } from './stream-playback';
 import { useRecording } from './use-recording';
 
-function addUsage(session: Session, usage: Usage | null): Session {
-	if (usage) return { ...session, usage: [...session.usage, usage] };
-	if (session.mode === SESSION_MODE.demo) return session;
-	return { ...session, callsWithoutUsage: session.callsWithoutUsage + 1 };
+type DesktopResult = Omit<SessionResult_Serialize, 'state'> & { state: SessionView_Serialize | null };
+
+function withActive(store: SessionStore, session: Session | null): SessionStore {
+	const HISTORY = session?.feedback
+		? [session, ...store.history.filter(({ id }) => id !== session.id)].sort((a, b) => b.startedAt - a.startedAt)
+		: store.history;
+	return { active: session, history: HISTORY };
 }
 
 export function useSession() {
-	const [STORE, SET_STORE] = useState(readSessions);
-	const [CURRENT_PHASE, SET_PHASE] = useState(() => resumePhase(STORE.active));
+	const DESKTOP = isDesktop();
+	const [STORE, SET_STORE] = useState<SessionStore>(() => (DESKTOP ? { active: null, history: [] } : readSessions()));
+	const [CURRENT_PHASE, SET_PHASE] = useState<PHASE | SessionView_Serialize['phase']>(() => resumePhase(STORE.active));
 	const [PARTIAL, SET_PARTIAL] = useState('');
 	const [ERROR, SET_ERROR] = useState('');
 	const [STORAGE_ERROR, SET_STORAGE_ERROR] = useState(false);
-	const RECORDING = useRecording();
+	const [STORAGE_READY, SET_STORAGE_READY] = useState(!DESKTOP);
 	const [MODEL, SET_MODEL] = useState<string | null>(null);
-	const DESKTOP = isDesktop();
+	const BUSY = useRef(false);
+	const RECORDING = useRecording();
 	const ACTIVE = STORE.active;
 
 	useEffect(() => {
 		if (!DESKTOP) return;
 		let subscribed = true;
+		loadDesktopSessions(true)
+			.then(({ store, warning }) => {
+				if (!subscribed) return;
+				SET_STORE({ active: store.active?.session ?? null, history: store.history });
+				SET_PHASE(store.active?.phase ?? PHASE.setup);
+				if (warning) SET_ERROR(warning);
+				SET_STORAGE_READY(true);
+			})
+			.catch((error: unknown) => {
+				if (subscribed) SET_ERROR(errorMessage(error));
+			});
 		geminiModel()
 			.then((name) => {
 				if (subscribed) SET_MODEL(name);
@@ -39,54 +66,96 @@ export function useSession() {
 		};
 	}, [DESKTOP]);
 
-	function save(session: Session | null) {
-		const HISTORY = session?.feedback
-			? [session, ...STORE.history.filter(({ id }) => id !== session.id)].sort((a, b) => b.startedAt - a.startedAt)
-			: STORE.history;
-		const NEXT = { active: session, history: HISTORY };
+	function saveBrowser(session: Session | null) {
+		const NEXT = withActive(STORE, session);
 		SET_STORE(NEXT);
+		SET_PHASE(resumePhase(session));
 		SET_STORAGE_ERROR(!writeSessions(NEXT));
+		SET_ERROR('');
 	}
 
-	async function requestReply(session: Session, stoppedAt?: number) {
-		SET_PHASE(PHASE.thinking);
+	function browserReply(session: Session) {
+		saveBrowser({
+			...session,
+			turns: [
+				...session.turns,
+				{ id: crypto.randomUUID(), speaker: SPEAKER.colleague, text: demoReply(session.topic, session.turns) },
+			],
+		});
+	}
+
+	async function runDesktop(
+		phase: PHASE | SessionView_Serialize['phase'],
+		invoke: (onEvent: (event: ReplyEvent_Serialize) => void) => Promise<DesktopResult>,
+		stoppedAt?: number,
+	) {
+		if (BUSY.current) return;
+		BUSY.current = true;
+		SET_PHASE(phase);
 		SET_ERROR('');
+		SET_STORAGE_ERROR(false);
 		let displayed = '';
-		const PLAYBACK = createStreamPlayback(DESKTOP, () => SET_PHASE(PHASE.speaking));
+		let recovery = CURRENT_PHASE;
+		const PLAYBACK = createStreamPlayback(true, () => SET_PHASE(PHASE.speaking));
 		try {
-			const REPLY = await getReply(session, (delta) => {
-				displayed += delta;
+			const RESULT = await invoke((event) => {
+				if (event.kind === 'session') {
+					recovery = event.value.phase;
+					SET_STORE((store) => withActive(store, event.value.session));
+					return;
+				}
+				displayed += event.value;
 				SET_PARTIAL(displayed);
-				PLAYBACK.append(delta);
+				PLAYBACK.append(event.value);
 			});
-			const RESPONSE = {
-				...addUsage(session, REPLY.usage),
-				turns: [...session.turns, { id: crypto.randomUUID(), speaker: SPEAKER.colleague, text: REPLY.text.trim() }],
-			};
 			SET_PARTIAL('');
-			save(RESPONSE);
-			const AUDIO = await PLAYBACK.complete(REPLY.text);
-			if (stoppedAt !== undefined && AUDIO.startedAt !== null) {
-				save({ ...RESPONSE, replyLatencies: [...RESPONSE.replyLatencies, Math.max(0, AUDIO.startedAt - stoppedAt)] });
+			const SESSION = RESULT.state?.session ?? null;
+			recovery = RESULT.state?.phase ?? PHASE.setup;
+			SET_STORE((store) => withActive(store, SESSION));
+			if (RESULT.error) {
+				await PLAYBACK.discard();
+				SET_ERROR(RESULT.error.message);
+			} else if (RESULT.replyText !== null && SESSION) {
+				const AUDIO = await PLAYBACK.complete(RESULT.replyText);
+				const REPLY_ID = SESSION.turns.at(-1)?.id;
+				if (REPLY_ID && stoppedAt !== undefined && AUDIO.startedAt !== null) {
+					try {
+						const STATE = await recordReplyLatency(SESSION.id, REPLY_ID, Math.max(0, AUDIO.startedAt - stoppedAt));
+						SET_STORE((store) => withActive(store, STATE.session));
+					} catch {
+						SET_STORAGE_ERROR(true);
+					}
+				}
+				if (AUDIO.failed) SET_ERROR('Could not play the full reply. You can read it in the transcript.');
 			}
-			if (AUDIO.failed) SET_ERROR('Could not play the full reply. You can read it in the transcript.');
-			SET_PHASE(PHASE.ready);
-		} catch (failure) {
+		} catch (error) {
 			await PLAYBACK.discard();
 			SET_PARTIAL('');
-			SET_ERROR(errorMessage(failure));
-			save(addUsage(session, null));
-			SET_PHASE(PHASE.retryReply);
+			SET_ERROR(errorMessage(error));
+			try {
+				const { store } = await loadDesktopSessions();
+				recovery = store.active?.phase ?? PHASE.setup;
+				SET_STORE({ active: store.active?.session ?? null, history: store.history });
+			} catch {
+				SET_STORAGE_ERROR(true);
+			}
+		} finally {
+			SET_PHASE(recovery);
+			BUSY.current = false;
 		}
 	}
 
 	function start(topic: string, mode: SESSION_MODE) {
-		if (!topic.trim()) return;
-		const SESSION: Session = {
+		if (!STORAGE_READY || !topic.trim()) return;
+		if (DESKTOP) {
+			void runDesktop(PHASE.thinking, (onEvent) => getDesktopReply({ kind: 'start', topic, mode }, onEvent));
+			return;
+		}
+		browserReply({
 			id: crypto.randomUUID(),
 			topic: topic.trim(),
-			mode,
-			model: mode === SESSION_MODE.gemini ? MODEL : null,
+			mode: SESSION_MODE.demo,
+			model: null,
 			startedAt: Date.now(),
 			endedAt: null,
 			turns: [],
@@ -94,37 +163,38 @@ export function useSession() {
 			replyLatencies: [],
 			usage: [],
 			callsWithoutUsage: 0,
-		};
-		save(SESSION);
-		void requestReply(SESSION);
+		});
 	}
 
-	function acceptTurn(session: Session, text: string, stoppedAt?: number) {
-		const UPDATED = {
-			...session,
-			turns: [
-				...session.turns,
-				{
-					id: crypto.randomUUID(),
-					speaker: SPEAKER.learner,
-					text: text.trim(),
-					input: stoppedAt === undefined ? TURN_INPUT.text : TURN_INPUT.voice,
-				},
-			],
-		};
-		save(UPDATED);
-		return requestReply(UPDATED, stoppedAt);
+	function submit(session: Session, text: string, input: TURN_INPUT, stoppedAt?: number) {
+		const PREVIOUS_TURN_ID = session.turns.at(-1)?.id;
+		if (!PREVIOUS_TURN_ID) return;
+		return runDesktop(
+			PHASE.thinking,
+			(onEvent) =>
+				getDesktopReply(
+					{
+						kind: 'submit',
+						sessionId: session.id,
+						previousTurnId: PREVIOUS_TURN_ID,
+						text,
+						input,
+					},
+					onEvent,
+				),
+			stoppedAt,
+		);
 	}
 
 	async function record() {
-		if (CURRENT_PHASE !== PHASE.ready || !DESKTOP || !ACTIVE) return;
+		if (BUSY.current || CURRENT_PHASE !== PHASE.ready || !DESKTOP || !ACTIVE) return;
 		SET_ERROR('');
 		SET_PHASE(PHASE.permission);
 		try {
 			if (!(await RECORDING.start(() => void transcribe(ACTIVE)))) return;
 			SET_PHASE(PHASE.recording);
-		} catch (failure) {
-			SET_ERROR(errorMessage(failure));
+		} catch (error) {
+			SET_ERROR(errorMessage(error));
 			SET_PHASE(PHASE.ready);
 		}
 	}
@@ -137,12 +207,12 @@ export function useSession() {
 		try {
 			const TEXT = await TRANSCRIPTION;
 			if (TEXT.trim()) {
-				await acceptTurn(session, TEXT, STOPPED_AT);
+				await submit(session, TEXT, TURN_INPUT.voice, STOPPED_AT);
 				return;
 			}
 			SET_ERROR('No speech was recognized. Try recording again or type your reply.');
-		} catch (failure) {
-			SET_ERROR(errorMessage(failure));
+		} catch (error) {
+			SET_ERROR(errorMessage(error));
 		}
 		SET_PHASE(PHASE.ready);
 	}
@@ -153,40 +223,56 @@ export function useSession() {
 
 	function send(text: string) {
 		if (CURRENT_PHASE !== PHASE.ready || !ACTIVE || !text.trim()) return;
-		void acceptTurn(ACTIVE, text);
+		if (DESKTOP) {
+			void submit(ACTIVE, text, TURN_INPUT.text);
+			return;
+		}
+		browserReply({
+			...ACTIVE,
+			turns: [
+				...ACTIVE.turns,
+				{ id: crypto.randomUUID(), speaker: SPEAKER.learner, text: text.trim(), input: TURN_INPUT.text },
+			],
+		});
 	}
 
-	async function finish() {
+	function finish() {
 		if (!ACTIVE?.turns.some(({ speaker }) => speaker === SPEAKER.learner)) return;
-		const SESSION = { ...ACTIVE, endedAt: ACTIVE.endedAt ?? Date.now() };
-		save(SESSION);
-		SET_PHASE(PHASE.reviewing);
-		SET_ERROR('');
-		try {
-			const RESULT = await getFeedback(SESSION);
-			save({ ...addUsage(SESSION, RESULT.usage), feedback: RESULT.feedback });
-			SET_PHASE(PHASE.complete);
-		} catch (failure) {
-			save(addUsage(SESSION, null));
-			SET_ERROR(errorMessage(failure));
-			SET_PHASE(PHASE.retryReview);
+		if (DESKTOP) {
+			void runDesktop(PHASE.reviewing, () => finishSession(ACTIVE.id));
+			return;
 		}
+		saveBrowser({ ...ACTIVE, endedAt: ACTIVE.endedAt ?? Date.now(), feedback: demoFeedback(ACTIVE.turns) });
 	}
 
 	function retryReply() {
-		if (CURRENT_PHASE === PHASE.retryReply && ACTIVE) void requestReply(ACTIVE);
+		if (CURRENT_PHASE !== PHASE.retryReply || !ACTIVE) return;
+		if (DESKTOP) {
+			void runDesktop(PHASE.thinking, (onEvent) =>
+				getDesktopReply(
+					{
+						kind: 'retry',
+						sessionId: ACTIVE.id,
+						previousTurnId: ACTIVE.turns.at(-1)?.id ?? null,
+					},
+					onEvent,
+				),
+			);
+			return;
+		}
+		browserReply(ACTIVE);
 	}
 
-	function reset() {
-		save(null);
-		SET_ERROR('');
-		SET_PHASE(PHASE.setup);
-	}
-
-	function openSaved(session: Session) {
-		save(session);
-		SET_ERROR('');
-		SET_PHASE(PHASE.complete);
+	function choose(session: Session | null) {
+		if (!DESKTOP) {
+			saveBrowser(session);
+			return;
+		}
+		void runDesktop(CURRENT_PHASE, async () => ({
+			state: await selectSession(session?.id ?? null),
+			replyText: null,
+			error: null,
+		}));
 	}
 
 	return {
@@ -196,6 +282,7 @@ export function useSession() {
 		partial: PARTIAL,
 		error: ERROR,
 		storageError: STORAGE_ERROR,
+		storageReady: STORAGE_READY,
 		desktop: DESKTOP,
 		model: MODEL,
 		start,
@@ -204,7 +291,7 @@ export function useSession() {
 		send,
 		finish,
 		retryReply,
-		reset,
-		openSaved,
+		reset: () => choose(null),
+		openSaved: choose,
 	};
 }

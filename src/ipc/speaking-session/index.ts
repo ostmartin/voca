@@ -5,8 +5,11 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	colleagueReply: (topic: string, turns: Turn[], deltas: Channel<string>, options?: InvokeOptions) => __TAURI_INVOKE<Reply_Serialize>("colleague_reply", { topic, turns, deltas }, options),
-	tutorFeedback: (topic: string, turns: Turn[], options?: InvokeOptions) => __TAURI_INVOKE<Review_Serialize>("tutor_feedback", { topic, turns }, options),
+	loadSessions: (legacy: string | null, options?: InvokeOptions) => __TAURI_INVOKE<SessionHistory_Serialize>("load_sessions", { legacy }, options),
+	selectSession: (sessionId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<SessionView_Serialize | null>("select_session", { sessionId }, options),
+	sessionReply: (action: ReplyAction_Deserialize, events: Channel<ReplyEvent_Deserialize>, options?: InvokeOptions) => __TAURI_INVOKE<SessionResult_Serialize>("session_reply", { action, events }, options),
+	finishSession: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionResult_Serialize>("finish_session", { sessionId }, options),
+	recordReplyLatency: (sessionId: string, replyId: string, elapsed: number, options?: InvokeOptions) => __TAURI_INVOKE<SessionView_Serialize>("record_reply_latency", { sessionId, replyId, elapsed }, options),
 };
 
 /* Types */
@@ -32,36 +35,111 @@ export type Finding = {
 	explanation: string,
 };
 
-export type Reply = Reply_Serialize | Reply_Deserialize;
+export type ReplyAction = ReplyAction_Serialize | ReplyAction_Deserialize;
 
-export type Reply_Deserialize = {
+export type ReplyAction_Deserialize = { kind: "start"; topic: string; mode: SessionMode } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId?: string | null };
+
+export type ReplyAction_Serialize = { kind: "start"; topic: string; mode: SessionMode } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId: string | null };
+
+export type ReplyEvent = ReplyEvent_Serialize | ReplyEvent_Deserialize;
+
+export type ReplyEvent_Deserialize = { kind: "session"; value: SessionView_Deserialize } | { kind: "delta"; value: string };
+
+export type ReplyEvent_Serialize = { kind: "session"; value: SessionView_Serialize } | { kind: "delta"; value: string };
+
+export type Session = Session_Serialize | Session_Deserialize;
+
+export type SessionHistory = SessionHistory_Serialize | SessionHistory_Deserialize;
+
+export type SessionHistory_Deserialize = {
+	active?: SessionView_Deserialize | null,
+	history: Session_Deserialize[],
+};
+
+export type SessionHistory_Serialize = {
+	active: SessionView_Serialize | null,
+	history: Session_Serialize[],
+};
+
+export type SessionMode = "gemini" | "demo";
+
+export type SessionPhase = "ready" | "retry-reply" | "retry-review" | "complete";
+
+export type SessionResult = SessionResult_Serialize | SessionResult_Deserialize;
+
+export type SessionResult_Deserialize = {
+	state: SessionView_Deserialize,
+	replyText?: string | null,
+	error?: AppError | null,
+};
+
+export type SessionResult_Serialize = {
+	state: SessionView_Serialize,
+	replyText: string | null,
+	error: AppError | null,
+};
+
+export type SessionTurn = SessionTurn_Serialize | SessionTurn_Deserialize;
+
+export type SessionTurn_Deserialize = {
+	id?: string,
+	speaker: Speaker,
 	text: string,
-	usage?: Usage_Deserialize | null,
+	input?: TurnInput | null,
 };
 
-export type Reply_Serialize = {
+export type SessionTurn_Serialize = {
+	id: string,
+	speaker: Speaker,
 	text: string,
-	usage: Usage_Serialize | null,
+	input?: TurnInput,
 };
 
-export type Review = Review_Serialize | Review_Deserialize;
+export type SessionView = SessionView_Serialize | SessionView_Deserialize;
 
-export type Review_Deserialize = {
-	feedback: Feedback,
-	usage?: Usage_Deserialize | null,
+export type SessionView_Deserialize = {
+	session: Session_Deserialize,
+	phase: SessionPhase,
 };
 
-export type Review_Serialize = {
-	feedback: Feedback,
-	usage: Usage_Serialize | null,
+export type SessionView_Serialize = {
+	session: Session_Serialize,
+	phase: SessionPhase,
+};
+
+export type Session_Deserialize = {
+	id: string,
+	topic: string,
+	mode: SessionMode,
+	model?: string | null,
+	startedAt: number,
+	endedAt?: number | null,
+	turns: SessionTurn_Deserialize[],
+	feedback?: Feedback | null,
+	replyLatencies: number[],
+	measuredReply?: string | null,
+	usage: Usage_Deserialize[],
+	callsWithoutUsage: number,
+};
+
+export type Session_Serialize = {
+	id: string,
+	topic: string,
+	mode: SessionMode,
+	model: string | null,
+	startedAt: number,
+	endedAt: number | null,
+	turns: SessionTurn_Serialize[],
+	feedback: Feedback | null,
+	replyLatencies: number[],
+	measuredReply?: string,
+	usage: Usage_Serialize[],
+	callsWithoutUsage: number,
 };
 
 export type Speaker = "learner" | "colleague";
 
-export type Turn = {
-	speaker: Speaker,
-	text: string,
-};
+export type TurnInput = "text" | "voice";
 
 export type Usage = Usage_Serialize | Usage_Deserialize;
 

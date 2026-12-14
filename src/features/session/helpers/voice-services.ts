@@ -1,13 +1,14 @@
-import { invoke } from '@tauri-apps/api/core';
+import { commands as playbackCommands } from '@/ipc/playback';
+import { commands as recordingCommands } from '@/ipc/recording';
 
-export function startRecording(): Promise<void> {
-	return invoke('start_recording');
+export async function startRecording(): Promise<void> {
+	await recordingCommands.startRecording();
 }
 
 export function stopRecording(): Promise<string> {
-	return invoke('stop_recording');
+	return recordingCommands.stopRecording();
 }
 
 export function speak(text: string): Promise<number> {
-	return invoke('speak', { text });
+	return playbackCommands.speak(text);
 }

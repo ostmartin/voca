@@ -1,8 +1,9 @@
 mod commands;
 mod gemini;
+mod ipc;
 mod voice;
 
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, specta::Type)]
 pub struct AppError {
     code: &'static str,
     message: String,
@@ -19,14 +20,7 @@ impl AppError {
 
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![
-            commands::gemini_model,
-            commands::colleague_reply,
-            commands::tutor_feedback,
-            commands::start_recording,
-            commands::stop_recording,
-            commands::speak,
-        ])
+        .invoke_handler(ipc::command_builder().invoke_handler())
         .run(tauri::generate_context!())
         .expect("failed to run Voca");
 }

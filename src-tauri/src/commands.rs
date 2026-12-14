@@ -1,23 +1,10 @@
-use super::{Session, Sessions};
-use crate::{AppError, database::SessionStore, gemini};
-use tauri::{State, ipc::Channel};
+use crate::{AppError, gemini, voice};
+use tauri::ipc::Channel;
 
 #[tauri::command]
 #[specta::specta]
-pub async fn load_sessions(
-    store: State<'_, SessionStore>,
-    legacy: Option<String>,
-) -> Result<Sessions, AppError> {
-    store.load(legacy).await
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn save_active_session(
-    store: State<'_, SessionStore>,
-    session: Option<Session>,
-) -> Result<(), AppError> {
-    store.save_active(session).await
+pub fn gemini_model() -> String {
+    gemini::model_name()
 }
 
 #[tauri::command]
@@ -40,4 +27,22 @@ pub async fn tutor_feedback(
     turns: Vec<gemini::Turn>,
 ) -> Result<gemini::Review, AppError> {
     gemini::tutor_feedback(topic, turns).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn start_recording() -> Result<(), AppError> {
+    voice::start_recording().await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn stop_recording() -> Result<String, AppError> {
+    voice::stop_recording().await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn speak(text: String) -> Result<u64, AppError> {
+    voice::speak(text).await
 }

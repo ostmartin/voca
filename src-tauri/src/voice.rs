@@ -1,5 +1,3 @@
-pub(crate) mod commands;
-
 use crate::AppError;
 
 #[cfg(target_os = "macos")]

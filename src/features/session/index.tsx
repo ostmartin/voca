@@ -11,8 +11,7 @@ import { useSessionContext } from './session-context';
 
 export function SessionPanel() {
 	const PRACTICE = useSessionContext();
-	const { active, history, phase, partial, error, storageError, storageReady, desktop, model, start, openSaved } =
-		PRACTICE;
+	const { active, history, phase, partial, error, storageError, desktop, model, start, openSaved } = PRACTICE;
 
 	const ALERTS = (
 		<>
@@ -29,13 +28,11 @@ export function SessionPanel() {
 					role="alert"
 					className="text-sm text-warning"
 				>
-					{desktop ? 'Voca could not save the session locally.' : 'This browser could not save the session locally.'}
+					This browser could not save the session locally.
 				</p>
 			)}
 		</>
 	);
-
-	if (!storageReady) return error ? ALERTS : <p role="status">Loading sessions…</p>;
 
 	if (!active) {
 		return (

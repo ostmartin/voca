@@ -35,3 +35,13 @@ bun dev
 - `bun dev:web` opens a text-only demo at the printed URL.
 - `export GEMINI_API_KEY='your-key'` before `bun dev`, then choose **Gemini**.
 - `VOCA_GEMINI_MODEL` overrides `gemini-3.1-flash-lite`. Use a model with streaming and structured output.
+
+### Tauri command bindings
+
+Run `bun bindings:generate` after changing a command or its IPC types. Commit the generated files under `src/ipc/` with the Rust changes. CI regenerates the bindings and checks that they match Git.
+
+The command list in [`src-tauri/src/ipc.rs`](src-tauri/src/ipc.rs) defines a stable frontend group and the Rust paths for its commands. If a command moves, update its path in that list. Each group exports `commands` from its own folder.
+
+```ts
+import { commands as sessionCommands } from '@/ipc/speaking-session';
+```

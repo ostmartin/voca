@@ -1,0 +1,25 @@
+name: Tauri bindings
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check-bindings:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Regenerate bindings
+        run: bun bindings:generate
+      - name: Verify tracked bindings
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- src/ipc/)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            echo 'Run bun bindings:generate and commit the resulting changes.'
+            exit 1
+          fi

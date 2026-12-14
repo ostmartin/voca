@@ -6,20 +6,20 @@ use std::{env, time::Duration};
 const DEFAULT_MODEL: &str = "gemini-3.1-flash-lite";
 const API: &str = "https://generativelanguage.googleapis.com/v1beta/models";
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum Speaker {
     Learner,
     Colleague,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 pub struct Turn {
     speaker: Speaker,
     text: String,
 }
 
-#[derive(Default, Deserialize, Serialize)]
+#[derive(Default, Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Usage {
     prompt_token_count: u32,
@@ -55,7 +55,7 @@ struct Part {
     thought: bool,
 }
 
-#[derive(Default, Serialize)]
+#[derive(Default, Serialize, specta::Type)]
 pub struct Reply {
     text: String,
     usage: Option<Usage>,
@@ -99,27 +99,27 @@ impl Reply {
     }
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 struct Finding {
     original: String,
     replacement: String,
     explanation: String,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 struct Alternative {
     original: String,
     replacement: String,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 pub struct Feedback {
     corrections: Vec<Finding>,
     alternatives: Vec<Alternative>,
     recommendation: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct Review {
     feedback: Feedback,
     usage: Option<Usage>,

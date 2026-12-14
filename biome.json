@@ -8,7 +8,7 @@
 		"defaultBranch": "main"
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!!src-tauri/gen"]
+		"includes": ["**", "!!**/dist", "!!src-tauri/gen", "!!src/ipc"]
 	},
 	"formatter": {
 		"enabled": true,
@@ -305,6 +305,7 @@
 									{
 										"group": [
 											"@/*/**",
+											"!@/ipc/*",
 											"/src/**",
 											"../**/app",
 											"../**/app/**",

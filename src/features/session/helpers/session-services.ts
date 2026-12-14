@@ -1,4 +1,6 @@
-import { Channel, invoke, isTauri } from '@tauri-apps/api/core';
+import { Channel, isTauri } from '@tauri-apps/api/core';
+import { commands as geminiCommands } from '@/ipc/gemini';
+import { commands as sessionCommands } from '@/ipc/speaking-session';
 import { SESSION_MODE } from '../constants';
 import type { ColleagueReply, Session, TutorReview } from '../types';
 import { demoFeedback, demoReply } from './demo-colleague';
@@ -12,7 +14,7 @@ export function isDesktop(): boolean {
 }
 
 export function geminiModel(): Promise<string> {
-	return invoke('gemini_model');
+	return geminiCommands.geminiModel();
 }
 
 export async function getReply(session: Session, onText: (text: string) => void): Promise<ColleagueReply> {
@@ -23,7 +25,7 @@ export async function getReply(session: Session, onText: (text: string) => void)
 	}
 	const DELTAS = new Channel<string>(onText);
 	try {
-		return await invoke('colleague_reply', { topic: session.topic, turns: transcript(session), deltas: DELTAS });
+		return await sessionCommands.colleagueReply(session.topic, transcript(session), DELTAS);
 	} finally {
 		DELTAS.onmessage = () => {};
 	}
@@ -33,7 +35,7 @@ export function getFeedback(session: Session): Promise<TutorReview> {
 	if (session.mode === SESSION_MODE.demo) {
 		return Promise.resolve({ feedback: demoFeedback(session.turns), usage: null });
 	}
-	return invoke('tutor_feedback', { topic: session.topic, turns: transcript(session) });
+	return sessionCommands.tutorFeedback(session.topic, transcript(session));
 }
 
 export function errorMessage(error: unknown): string {

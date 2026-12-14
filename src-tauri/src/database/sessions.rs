@@ -7,11 +7,6 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
 pub(crate) struct SessionStore(pub(super) Database);
 
-pub(crate) struct ActiveSession {
-    pub(crate) session: Session,
-    stored_data: String,
-}
-
 fn storage_error(_: impl std::fmt::Debug) -> AppError {
     AppError::new(
         "session_storage",
@@ -32,7 +27,7 @@ impl SessionStore {
             if let Some(legacy) = legacy {
                 import_legacy(db, &legacy)?;
             }
-            let active = read_active(db)?.map(|active| active.session);
+            let active = read_active(db)?;
             let mut query = db.prepare(
                 "SELECT data FROM sessions WHERE has_feedback = 1 ORDER BY started_at DESC, rowid DESC",
             ).map_err(storage_error)?;
@@ -43,110 +38,20 @@ impl SessionStore {
         }).await
     }
 
-    pub(crate) async fn active(&self) -> Result<Option<ActiveSession>, AppError> {
-        self.run(|db| read_active(db)).await
-    }
-
-    pub(crate) async fn select(&self, id: Option<String>) -> Result<Option<Session>, AppError> {
+    pub(crate) async fn save_active(&self, session: Option<Session>) -> Result<(), AppError> {
         self.run(move |db| {
             let tx = db
                 .transaction_with_behavior(TransactionBehavior::Immediate)
                 .map_err(storage_error)?;
-            let session = if let Some(id) = &id {
-                let data = tx
-                    .query_row(
-                        "SELECT data FROM sessions WHERE id = ?1 AND has_feedback = 1",
-                        [id],
-                        |row| row.get::<_, String>(0),
-                    )
-                    .optional()
-                    .map_err(storage_error)?
-                    .ok_or_else(|| {
-                        AppError::new("session_state", "This saved session is unavailable.")
-                    })?;
-                Some(decode(&data)?)
-            } else {
-                None
-            };
-            tx.execute("UPDATE session_state SET active_id = ?1 WHERE id = 1", [id])
-                .map_err(storage_error)?;
-            tx.commit().map_err(storage_error)?;
-            Ok(session)
-        })
-        .await
-    }
-
-    pub(crate) async fn create(&self, session: Session) -> Result<ActiveSession, AppError> {
-        self.run(move |db| {
-            let tx = db
-                .transaction_with_behavior(TransactionBehavior::Immediate)
-                .map_err(storage_error)?;
-            let stored_data = encode(&session)?;
-            let inserted = insert_session(&tx, &session, &stored_data)?;
-            let updated = tx
-                .execute(
-                    "UPDATE session_state SET active_id = ?1 WHERE id = 1 AND active_id IS NULL",
-                    [&session.id],
-                )
-                .map_err(storage_error)?;
-            if inserted == 0 || updated == 0 {
-                return Err(AppError::new(
-                    "session_state",
-                    "A session is already active.",
-                ));
+            if let Some(session) = &session {
+                write_session(&tx, session, true)?;
             }
-            tx.commit().map_err(storage_error)?;
-            Ok(ActiveSession {
-                session,
-                stored_data,
-            })
-        })
-        .await
-    }
-
-    pub(crate) async fn update_reply(
-        &self,
-        mut active: ActiveSession,
-    ) -> Result<ActiveSession, AppError> {
-        self.run(move |db| {
-            let data = encode(&active.session)?;
-            let updated = db
-                .execute(
-                    "UPDATE sessions SET data = ?1, has_feedback = ?2 WHERE id = ?3 AND data = ?4
-                 AND id = (SELECT active_id FROM session_state WHERE id = 1)",
-                    params![
-                        data,
-                        active.session.feedback.is_some(),
-                        active.session.id,
-                        active.stored_data
-                    ],
-                )
-                .map_err(storage_error)?;
-            if updated == 0 {
-                return Err(AppError::new(
-                    "session_state",
-                    "This session has changed. Try again.",
-                ));
-            }
-            active.stored_data = data;
-            Ok(active)
-        })
-        .await
-    }
-
-    #[cfg(test)]
-    pub(crate) async fn set_completion_interruption(&self, enabled: bool) -> Result<(), AppError> {
-        self.run(move |db| {
-            let sql = if enabled {
-                "CREATE TRIGGER interrupt_completion BEFORE UPDATE OF data ON sessions
-                 WHEN (json_array_length(NEW.data, '$.turns') = 3
-                       AND json_array_length(OLD.data, '$.turns') < 3)
-                   OR json_type(NEW.data, '$.feedback') = 'object'
-                 BEGIN SELECT RAISE(ABORT, 'interrupted'); END;"
-            } else {
-                "DROP TRIGGER interrupt_completion;"
-            };
-            db.execute_batch(sql).map_err(storage_error)
+            tx.execute(
+                "UPDATE session_state SET active_id = ?1 WHERE id = 1",
+                [session.as_ref().map(|session| &session.id)],
+            )
+            .map_err(storage_error)?;
+            tx.commit().map_err(storage_error)
         })
         .await
     }
@@ -160,7 +65,7 @@ fn decode(data: &str) -> Result<Session, AppError> {
     serde_json::from_str(data).map_err(storage_error)
 }
 
-fn read_active(db: &Connection) -> Result<Option<ActiveSession>, AppError> {
+fn read_active(db: &Connection) -> Result<Option<Session>, AppError> {
     let data: Option<String> = db
         .query_row(
             "SELECT data FROM sessions JOIN session_state ON sessions.id = active_id",
@@ -169,24 +74,20 @@ fn read_active(db: &Connection) -> Result<Option<ActiveSession>, AppError> {
         )
         .optional()
         .map_err(storage_error)?;
-    data.map(|stored_data| {
-        Ok(ActiveSession {
-            session: decode(&stored_data)?,
-            stored_data,
-        })
-    })
-    .transpose()
+    data.as_deref().map(decode).transpose()
 }
 
-fn insert_session(db: &Connection, session: &Session, data: &str) -> Result<usize, AppError> {
+fn write_session(db: &Connection, session: &Session, overwrite: bool) -> Result<usize, AppError> {
     db.execute(
         "INSERT INTO sessions (id, started_at, has_feedback, data) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(id) DO NOTHING",
+         ON CONFLICT(id) DO UPDATE SET started_at = excluded.started_at,
+            has_feedback = excluded.has_feedback, data = excluded.data WHERE ?5",
         params![
             session.id,
             session.started_at,
             session.feedback.is_some(),
-            data
+            encode(session)?,
+            overwrite,
         ],
     )
     .map_err(storage_error)
@@ -224,7 +125,7 @@ fn import_legacy(db: &mut Connection, legacy: &str) -> Result<(), AppError> {
         .chain(sessions.history.iter_mut())
     {
         session.restore_turn_ids();
-        insert_session(&tx, session, &encode(session)?)?;
+        write_session(&tx, session, false)?;
     }
     if empty {
         tx.execute(

@@ -1,48 +1,41 @@
 import { Channel, isTauri } from '@tauri-apps/api/core';
 import { commands as geminiCommands } from '@/ipc/gemini';
-import {
-	commands,
-	type ReplyAction_Deserialize,
-	type ReplyEvent_Deserialize,
-	type ReplyEvent_Serialize,
-} from '@/ipc/speaking-session';
-import { SESSION_STORAGE_KEY } from '../constants';
+import { commands as sessionCommands } from '@/ipc/speaking-session';
+import { SESSION_MODE, SESSION_STORAGE_KEY } from '../constants';
+import { demoFeedback, demoReply } from '../helpers/demo-colleague';
+import type { ColleagueReply, Session, SessionStore, TutorReview } from '../types';
 
-export { isTauri as isDesktop };
+function transcript(session: Session) {
+	return session.turns.map(({ speaker, text }) => ({ speaker, text }));
+}
 
-export function geminiModel() {
+export function isDesktop(): boolean {
+	return isTauri();
+}
+
+export function geminiModel(): Promise<string> {
 	return geminiCommands.geminiModel();
 }
-export const { finishSession, recordReplyLatency, selectSession } = commands;
 
-export async function loadDesktopSessions(importLegacy = false) {
-	let legacy: string | null = null;
-	let warning = '';
-	if (importLegacy) {
-		try {
-			legacy = localStorage.getItem(SESSION_STORAGE_KEY);
-		} catch {
-			warning = 'Could not read the previous session history.';
-		}
+export async function getReply(session: Session, onText: (text: string) => void): Promise<ColleagueReply> {
+	if (session.mode === SESSION_MODE.demo) {
+		const TEXT = demoReply(session.topic, session.turns);
+		onText(TEXT);
+		return { text: TEXT, usage: null };
 	}
+	const DELTAS = new Channel<string>(onText);
 	try {
-		return { store: await commands.loadSessions(legacy), warning };
-	} catch (error) {
-		if (typeof error !== 'object' || !error || !('code' in error) || error.code !== 'session_import') throw error;
-		return { store: await commands.loadSessions(null), warning: errorMessage(error) };
+		return await sessionCommands.colleagueReply(session.topic, transcript(session), DELTAS);
+	} finally {
+		DELTAS.onmessage = () => {};
 	}
 }
 
-export async function getDesktopReply(action: ReplyAction_Deserialize, onEvent: (event: ReplyEvent_Serialize) => void) {
-	const EVENTS = new Channel<ReplyEvent_Deserialize>((event) => {
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Specta uses the command input type for channel data serialized by Rust.
-		onEvent(event as ReplyEvent_Serialize);
-	});
-	try {
-		return await commands.sessionReply(action, EVENTS);
-	} finally {
-		EVENTS.onmessage = () => {};
+export function getFeedback(session: Session): Promise<TutorReview> {
+	if (session.mode === SESSION_MODE.demo) {
+		return Promise.resolve({ feedback: demoFeedback(session.turns), usage: null });
 	}
+	return sessionCommands.tutorFeedback(session.topic, transcript(session));
 }
 
 export function errorMessage(error: unknown): string {
@@ -50,4 +43,29 @@ export function errorMessage(error: unknown): string {
 		return error.message;
 	}
 	return 'Something interrupted the session. Please try again.';
+}
+
+export async function loadDesktopSessions(): Promise<{ store: SessionStore; warning: string }> {
+	let legacy: string | null = null;
+	let warning = '';
+	try {
+		legacy = localStorage.getItem(SESSION_STORAGE_KEY);
+	} catch {
+		warning = 'Could not read the previous session history.';
+	}
+	try {
+		return { store: await sessionCommands.loadSessions(legacy), warning };
+	} catch (error) {
+		if (typeof error !== 'object' || !error || !('code' in error) || error.code !== 'session_import') throw error;
+		return { store: await sessionCommands.loadSessions(null), warning: errorMessage(error) };
+	}
+}
+
+export async function saveDesktopSession(session: Session | null): Promise<boolean> {
+	try {
+		await sessionCommands.saveActiveSession(session);
+		return true;
+	} catch {
+		return false;
+	}
 }

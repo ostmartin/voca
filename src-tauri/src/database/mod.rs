@@ -1,7 +1,7 @@
 mod migrations;
 mod sessions;
 
-pub(crate) use sessions::SessionStore;
+pub(crate) use sessions::{ActiveSession, SessionStore};
 
 use rusqlite::Connection;
 use std::{

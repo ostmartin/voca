@@ -2,7 +2,7 @@ import { PHASE, STATUS } from '../../constants';
 import type { Session } from '../../types';
 import { SessionClock } from '../session-clock';
 
-export function SessionHeader({ session, phase }: { session: Session; phase: PHASE }) {
+export function SessionHeader({ session, phase }: { session: Session; phase: `${PHASE}` }) {
 	const RECORDING = phase === PHASE.recording;
 	return (
 		<div className="flex items-start justify-between gap-4">

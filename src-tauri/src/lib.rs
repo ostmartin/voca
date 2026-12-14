@@ -27,7 +27,8 @@ pub fn run() {
             let directory = app.path().app_data_dir()?;
             std::fs::create_dir_all(&directory)?;
             let database = database::Database::open(&directory.join("voca.sqlite3"))?;
-            app.manage(database.sessions());
+            let sessions = speaking_session::SessionService::new(database.sessions());
+            app.manage(sessions);
             Ok(())
         })
         .invoke_handler(ipc::command_builder().invoke_handler())

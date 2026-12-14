@@ -1,4 +1,4 @@
-import { speak } from '../services/voice-services';
+import { speak } from './voice-services';
 
 export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
 	let buffer = '';

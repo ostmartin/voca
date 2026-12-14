@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { SESSION_MODE, SPEAKER } from '../constants';
-import { errorMessage, getReply } from '../services/session-services';
+import { errorMessage, getReply } from '../helpers/session-services';
 
 test('streams reply deltas and preserves structured IPC rejections', async () => {
 	const SESSION = {

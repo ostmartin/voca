@@ -7,8 +7,6 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 export const commands = {
 	colleagueReply: (topic: string, turns: Turn[], deltas: Channel<string>, options?: InvokeOptions) => __TAURI_INVOKE<Reply_Serialize>("colleague_reply", { topic, turns, deltas }, options),
 	tutorFeedback: (topic: string, turns: Turn[], options?: InvokeOptions) => __TAURI_INVOKE<Review_Serialize>("tutor_feedback", { topic, turns }, options),
-	loadSessions: (legacy: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Sessions_Serialize>("load_sessions", { legacy }, options),
-	saveActiveSession: (session: Session_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_active_session", { session }, options),
 };
 
 /* Types */
@@ -58,74 +56,12 @@ export type Review_Serialize = {
 	usage: Usage_Serialize | null,
 };
 
-export type Session = Session_Serialize | Session_Deserialize;
-
-export type SessionMode = "gemini" | "demo";
-
-export type SessionTurn = SessionTurn_Serialize | SessionTurn_Deserialize;
-
-export type SessionTurn_Deserialize = {
-	id?: string,
-	speaker: Speaker,
-	text: string,
-	input?: TurnInput | null,
-};
-
-export type SessionTurn_Serialize = {
-	id: string,
-	speaker: Speaker,
-	text: string,
-	input?: TurnInput,
-};
-
-export type Session_Deserialize = {
-	id: string,
-	topic: string,
-	mode: SessionMode,
-	model?: string | null,
-	startedAt: number,
-	endedAt?: number | null,
-	turns: SessionTurn_Deserialize[],
-	feedback?: Feedback | null,
-	replyLatencies: number[],
-	usage: Usage_Deserialize[],
-	callsWithoutUsage: number,
-};
-
-export type Session_Serialize = {
-	id: string,
-	topic: string,
-	mode: SessionMode,
-	model: string | null,
-	startedAt: number,
-	endedAt: number | null,
-	turns: SessionTurn_Serialize[],
-	feedback: Feedback | null,
-	replyLatencies: number[],
-	usage: Usage_Serialize[],
-	callsWithoutUsage: number,
-};
-
-export type Sessions = Sessions_Serialize | Sessions_Deserialize;
-
-export type Sessions_Deserialize = {
-	active?: Session_Deserialize | null,
-	history: Session_Deserialize[],
-};
-
-export type Sessions_Serialize = {
-	active: Session_Serialize | null,
-	history: Session_Serialize[],
-};
-
 export type Speaker = "learner" | "colleague";
 
 export type Turn = {
 	speaker: Speaker,
 	text: string,
 };
-
-export type TurnInput = "text" | "voice";
 
 export type Usage = Usage_Serialize | Usage_Deserialize;
 

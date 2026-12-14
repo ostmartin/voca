@@ -1,9 +1,9 @@
 import { Channel, isTauri } from '@tauri-apps/api/core';
 import { commands as geminiCommands } from '@/ipc/gemini';
 import { commands as sessionCommands } from '@/ipc/speaking-session';
-import { SESSION_MODE, SESSION_STORAGE_KEY } from '../constants';
-import { demoFeedback, demoReply } from '../helpers/demo-colleague';
-import type { ColleagueReply, Session, SessionStore, TutorReview } from '../types';
+import { SESSION_MODE } from '../constants';
+import type { ColleagueReply, Session, TutorReview } from '../types';
+import { demoFeedback, demoReply } from './demo-colleague';
 
 function transcript(session: Session) {
 	return session.turns.map(({ speaker, text }) => ({ speaker, text }));
@@ -43,29 +43,4 @@ export function errorMessage(error: unknown): string {
 		return error.message;
 	}
 	return 'Something interrupted the session. Please try again.';
-}
-
-export async function loadDesktopSessions(): Promise<{ store: SessionStore; warning: string }> {
-	let legacy: string | null = null;
-	let warning = '';
-	try {
-		legacy = localStorage.getItem(SESSION_STORAGE_KEY);
-	} catch {
-		warning = 'Could not read the previous session history.';
-	}
-	try {
-		return { store: await sessionCommands.loadSessions(legacy), warning };
-	} catch (error) {
-		if (typeof error !== 'object' || !error || !('code' in error) || error.code !== 'session_import') throw error;
-		return { store: await sessionCommands.loadSessions(null), warning: errorMessage(error) };
-	}
-}
-
-export async function saveDesktopSession(session: Session | null): Promise<boolean> {
-	try {
-		await sessionCommands.saveActiveSession(session);
-		return true;
-	} catch {
-		return false;
-	}
 }

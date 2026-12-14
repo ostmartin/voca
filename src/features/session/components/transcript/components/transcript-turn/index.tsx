@@ -1,7 +1,6 @@
 import { SPEAKER } from '../../../../constants';
-import type { Turn } from '../../../../types';
 
-export function TranscriptTurn({ speaker, text }: Pick<Turn, 'speaker' | 'text'>) {
+export function TranscriptTurn({ speaker, text }: { speaker: SPEAKER; text: string }) {
 	const LEARNER = speaker === SPEAKER.learner;
 	return (
 		<li className="min-w-0 border-l border-line py-1 pl-4">

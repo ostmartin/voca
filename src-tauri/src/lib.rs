@@ -1,12 +1,9 @@
-mod database;
+mod commands;
 mod gemini;
 mod ipc;
-mod speaking_session;
 mod voice;
 
-use tauri::Manager;
-
-#[derive(Debug, serde::Serialize, specta::Type)]
+#[derive(serde::Serialize, specta::Type)]
 pub struct AppError {
     code: &'static str,
     message: String,
@@ -23,13 +20,6 @@ impl AppError {
 
 pub fn run() {
     tauri::Builder::default()
-        .setup(|app| {
-            let directory = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&directory)?;
-            let database = database::Database::open(&directory.join("voca.sqlite3"))?;
-            app.manage(database.sessions());
-            Ok(())
-        })
         .invoke_handler(ipc::command_builder().invoke_handler())
         .run(tauri::generate_context!())
         .expect("failed to run Voca");

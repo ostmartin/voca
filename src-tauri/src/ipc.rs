@@ -25,18 +25,16 @@ macro_rules! ipc_commands {
 }
 
 ipc_commands! {
-    "gemini" => [crate::gemini::commands::gemini_model],
+    "gemini" => [crate::commands::gemini_model],
     "speaking-session" => [
-        crate::speaking_session::commands::colleague_reply,
-        crate::speaking_session::commands::tutor_feedback,
-        crate::speaking_session::commands::load_sessions,
-        crate::speaking_session::commands::save_active_session,
+        crate::commands::colleague_reply,
+        crate::commands::tutor_feedback,
     ],
     "recording" => [
-        crate::voice::commands::start_recording,
-        crate::voice::commands::stop_recording,
+        crate::commands::start_recording,
+        crate::commands::stop_recording,
     ],
-    "playback" => [crate::voice::commands::speak],
+    "playback" => [crate::commands::speak],
 }
 
 #[cfg(test)]

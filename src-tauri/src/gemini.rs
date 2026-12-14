@@ -1,5 +1,3 @@
-pub(crate) mod commands;
-
 use crate::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -10,7 +8,7 @@ const API: &str = "https://generativelanguage.googleapis.com/v1beta/models";
 
 #[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
-pub(crate) enum Speaker {
+enum Speaker {
     Learner,
     Colleague,
 }

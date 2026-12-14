@@ -10,7 +10,7 @@
 
 - `App` mounts `SessionProvider` above the router so it stays mounted while the learner switches between the Dashboard and Speaking session. `PracticeScreen` renders the setup, session header, turn controls, transcript, feedback, measurements, and saved-session list through `SessionPanel`. The Dashboard reads the same saved feedback through `RecentFeedback`.
 - `helpers/use-session.ts` coordinates session transitions, replies, playback, and feedback. The recording hook owns the microphone timer and stops capture when the provider unmounts, including when permission completes after unmount. The session services dispatch conversations to the desktop backend or the local demo. Dedicated voice services invoke the native recording and playback commands.
-- The session store persists the active session and history in local storage. Older records receive stable turn IDs when read. Model requests still carry only the topic and each turn’s speaker and text.
+- The desktop session store persists the active session and history in SQLite through typed IPC commands. It imports previous session records from local storage once. The browser demo continues to use local storage. Older records receive stable turn IDs when read. Model requests still carry only the topic and each turn’s speaker and text.
 - On reload, `helpers/resume-phase.ts` derives the available action from the saved session, including retrying an interrupted reply or a pending review.
 
 ## Failure paths

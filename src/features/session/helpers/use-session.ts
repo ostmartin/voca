@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PHASE, SESSION_MODE, SPEAKER, TURN_INPUT } from '../constants';
-import type { Session, Usage } from '../types';
+import {
+	errorMessage,
+	geminiModel,
+	getFeedback,
+	getReply,
+	isDesktop,
+	loadDesktopSessions,
+	saveDesktopSession,
+} from '../services/session-services';
+import type { Session, SessionStore, Usage } from '../types';
 import { resumePhase } from './resume-phase';
-import { errorMessage, geminiModel, getFeedback, getReply, isDesktop } from './session-services';
 import { readSessions, writeSessions } from './session-store';
 import { createStreamPlayback } from './stream-playback';
 import { useRecording } from './use-recording';
@@ -14,19 +22,32 @@ function addUsage(session: Session, usage: Usage | null): Session {
 }
 
 export function useSession() {
-	const [STORE, SET_STORE] = useState(readSessions);
+	const DESKTOP = isDesktop();
+	const [STORE, SET_STORE] = useState<SessionStore>(() => (DESKTOP ? { active: null, history: [] } : readSessions()));
+	const [STORAGE_READY, SET_STORAGE_READY] = useState(!DESKTOP);
+	const PENDING_SAVE = useRef(Promise.resolve());
 	const [CURRENT_PHASE, SET_PHASE] = useState(() => resumePhase(STORE.active));
 	const [PARTIAL, SET_PARTIAL] = useState('');
 	const [ERROR, SET_ERROR] = useState('');
 	const [STORAGE_ERROR, SET_STORAGE_ERROR] = useState(false);
 	const RECORDING = useRecording();
 	const [MODEL, SET_MODEL] = useState<string | null>(null);
-	const DESKTOP = isDesktop();
 	const ACTIVE = STORE.active;
 
 	useEffect(() => {
 		if (!DESKTOP) return;
 		let subscribed = true;
+		loadDesktopSessions()
+			.then(({ store, warning }) => {
+				if (!subscribed) return;
+				SET_STORE(store);
+				SET_PHASE(resumePhase(store.active));
+				if (warning) SET_ERROR(warning);
+				SET_STORAGE_READY(true);
+			})
+			.catch((failure: unknown) => {
+				if (subscribed) SET_ERROR(errorMessage(failure));
+			});
 		geminiModel()
 			.then((name) => {
 				if (subscribed) SET_MODEL(name);
@@ -45,7 +66,13 @@ export function useSession() {
 			: STORE.history;
 		const NEXT = { active: session, history: HISTORY };
 		SET_STORE(NEXT);
-		SET_STORAGE_ERROR(!writeSessions(NEXT));
+		if (DESKTOP) {
+			PENDING_SAVE.current = PENDING_SAVE.current.then(async () => {
+				SET_STORAGE_ERROR(!(await saveDesktopSession(session)));
+			});
+		} else {
+			SET_STORAGE_ERROR(!writeSessions(NEXT));
+		}
 	}
 
 	async function requestReply(session: Session, stoppedAt?: number) {
@@ -54,6 +81,7 @@ export function useSession() {
 		let displayed = '';
 		const PLAYBACK = createStreamPlayback(DESKTOP, () => SET_PHASE(PHASE.speaking));
 		try {
+			await PENDING_SAVE.current;
 			const REPLY = await getReply(session, (delta) => {
 				displayed += delta;
 				SET_PARTIAL(displayed);
@@ -81,7 +109,7 @@ export function useSession() {
 	}
 
 	function start(topic: string, mode: SESSION_MODE) {
-		if (!topic.trim()) return;
+		if (!STORAGE_READY || !topic.trim()) return;
 		const SESSION: Session = {
 			id: crypto.randomUUID(),
 			topic: topic.trim(),
@@ -163,6 +191,7 @@ export function useSession() {
 		SET_PHASE(PHASE.reviewing);
 		SET_ERROR('');
 		try {
+			await PENDING_SAVE.current;
 			const RESULT = await getFeedback(SESSION);
 			save({ ...addUsage(SESSION, RESULT.usage), feedback: RESULT.feedback });
 			SET_PHASE(PHASE.complete);
@@ -196,6 +225,7 @@ export function useSession() {
 		partial: PARTIAL,
 		error: ERROR,
 		storageError: STORAGE_ERROR,
+		storageReady: STORAGE_READY,
 		desktop: DESKTOP,
 		model: MODEL,
 		start,

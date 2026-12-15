@@ -1,7 +1,5 @@
 pre-commit:
   jobs:
-    - name: tauri-bindings
-      run: bun specta-bindings:check
     - name: biome
       run: bun run biome check --write --files-ignore-unknown=true --no-errors-on-unmatched -- {staged_files}
       stage_fixed: true

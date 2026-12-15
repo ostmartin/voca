@@ -7,6 +7,11 @@
 - For local setup or launch, follow [Run locally](./README.md#run-locally).
 - For a UI design change, use Figma MCP to inspect the [Voca design](https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca) and verify the implementation against it. Edit the design only when requested.
 
+## Maintaining documentation and agent guidance
+
+- Use [project-docs-maintenance](./.agents/skills/project-docs-maintenance/SKILL.md) only when the user requests a review of project documentation or agent guidance, requests a repository audit, or explicitly invokes the skill.
+- Follow the skill's [documentation structure](./.agents/skills/project-docs-maintenance/SKILL.md#documentation-structure) when editing project docs. Get explicit user approval before adding a section or document.
+
 ## Verification
 
 Run commands from the repository root.

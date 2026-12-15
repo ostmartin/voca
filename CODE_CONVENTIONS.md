@@ -1,34 +1,35 @@
-## App seciefic rules
+# Code conventions
 
-- Frontend - [src/CODE_CONVENTIONS.md](./src/CODE_CONVENTIONS.md)
-- Backend - [src-tauri/CODE_CONVENTIONS.md](./src-tauri/CODE_CONVENTIONS.md)
+These rules apply across Voca. The [frontend conventions](./src/CODE_CONVENTIONS.md) cover React, styling, and TypeScript naming. The [backend conventions](./src-tauri/CODE_CONVENTIONS.md) cover Rust, SQLite, and native resources. Update the relevant document in the same PR when a convention changes.
 
-## Formatting and Linting
+## Formatting and linting
 
-Biome handles formatting and linting. The Git `pre-commit` hook checks staged files, applies safe fixes, and stages those fixes before running tests.
+- Follow the root [Biome configuration](./biome.json). It uses tabs, a line width of 120, and single quotes for TypeScript strings. Biome also organizes imports.
+- Run `bun run check` from the repository root. Apply safe fixes to edited files with `bun run check:fix <paths>`.
+- The pre-commit hook formats and lints staged files and runs the frontend and Rust tests. See [lefthook.yml](./lefthook.yml).
 
-To run the checks manually, use these commands.
+## TypeScript
 
-```sh
-bun check        # Check formatting and linting across the project
-bun check:staged # Check staged files
-bun check:fix    # Check and apply automatic fixes
-```
+- Keep `strict` enabled in [tsconfig.json](./tsconfig.json). Biome rejects explicit `any`. Use `unknown` and narrow values from untyped boundaries before accessing their fields.
+- Use type-only imports for symbols used only as types.
 
-## Naming
+## Files and names
 
-- Use `kebab-case` for file and directory names.
-- Use `UPPER_SNAKE_CASE` for named constants and enums, and lowercase keys in constant objects and enums. Use uppercase for symbolic string values, such as `SESSION_STATUS.ready` with the value `'READY'`.
-- Name functions and methods for what they do, and variables for what they represent. If the name is unclear, rename it or split the logic into smaller, clearly named parts.
-- Always use `PascalCase` for component names.
-- Name booleans for the positive condition they represent. Choose a prefix that fits the meaning, such as `is`, `has`, or `can`. For example, `isEnabled` is correct and `isDisabled` is incorrect.
+- Use English in code, UI copy, and documentation.
+- Use the naming rules for the language you are changing. TypeScript file and symbol names are covered in the [frontend conventions](./src/CODE_CONVENTIONS.md). Rust module and file names use `snake_case`.
 
-## Error handling and logging
+## Errors and logging
 
-- Handle errors with an appropriate fallback or a clear error message, or propagate them to the caller. Never leave a `catch` block empty.
-- Use `console.log` only for temporary debugging. Remove those calls before committing.
+- Handle an error with a message or fallback, or pass it to the caller that can handle it. Explain any intentionally ignored cleanup failure.
+- Keep `console.log` out of committed frontend code. Biome permits `console.warn` and `console.error`.
+- Preserve existing session records and saved transcripts when an operation fails. Store sessions locally and send providers only the context they need.
+
+## Tests
+
+- Run `bun run test:frontend` for the Bun tests under `src/features/` and `bun run test:rust` for the Rust tests. For the full set of checks by change type, see [AGENTS.md](./AGENTS.md#verification).
+- For a bug fix, add a regression test when the failure can reasonably be reproduced in the existing test setup.
 
 ## Git
 
-- Use Conventional Commits for commit messages, such as `feat(session): restore playback` or `fix: handle empty transcripts`. The Git `commit-msg` hook checks the message with Commitlint.
-- You can use `bun commit` as an interactive alternative to `git commit`. Commitizen guides you through writing the message and creates the commit with the usual Git hooks.
+- Use Conventional Commits, such as `docs: clarify code conventions` or `fix(session): preserve the saved transcript`. The commit-message hook runs Commitlint. Use `bun run commit` to open the Commitizen prompt.
+- Keep each PR focused on one task and run the checks for the affected areas before requesting review.

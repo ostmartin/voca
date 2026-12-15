@@ -13,6 +13,7 @@ export function useRecording() {
 			if (TIMER.current === null) return;
 			window.clearTimeout(TIMER.current);
 			TIMER.current = null;
+			// The session UI is unmounting, so there is nowhere to show a stop error.
 			void stopRecording().catch(() => {});
 		};
 	}, []);
@@ -20,7 +21,7 @@ export function useRecording() {
 	async function start(onTimeout: () => void): Promise<boolean> {
 		await startRecording();
 		if (!MOUNTED.current) {
-			// Permission may be granted after the session panel has unmounted.
+			// Permission can arrive after unmount, when there is no session UI to show a stop error.
 			await stopRecording().catch(() => {});
 			return false;
 		}

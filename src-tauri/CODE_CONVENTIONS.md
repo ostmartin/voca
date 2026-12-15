@@ -1,5 +1,9 @@
 # Backend conventions
 
+## Rust
+
+Rust module and file names use `snake_case`.
+
 ## SQLite and native resources
 
 - Add schema changes as new migrations and preserve existing records.

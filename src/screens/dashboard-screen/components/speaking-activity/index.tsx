@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Card, Skeleton } from '@/shared';
+import { Card, Skeleton } from '@/shared/ui';
 import { ACTIVITY_DAYS } from './constants';
 
 export function SpeakingActivity() {

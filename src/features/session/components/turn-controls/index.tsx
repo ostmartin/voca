@@ -1,4 +1,4 @@
-import { Button } from '@/shared';
+import { Button } from '@/shared/ui';
 import { PHASE, SPEAKER } from '../../constants';
 import type { useSession } from '../../helpers/use-session';
 import { TextReply } from './components/text-reply';

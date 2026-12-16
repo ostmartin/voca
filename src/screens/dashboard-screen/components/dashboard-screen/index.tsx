@@ -1,5 +1,5 @@
 import { RecentFeedback } from '@/features';
-import { ScreenHeading } from '@/shared';
+import { ScreenHeading } from '@/shared/ui';
 import { OverviewTiles } from '../overview-tiles';
 import { SpeakingActivity } from '../speaking-activity';
 import { SuggestedTopics } from '../suggested-topics';

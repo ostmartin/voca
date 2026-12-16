@@ -1,4 +1,4 @@
-import { Card } from '@/shared';
+import { Card } from '@/shared/ui';
 import { Measurements } from './components/measurements';
 import { Review } from './components/review';
 import { SavedSessions } from './components/saved-sessions';

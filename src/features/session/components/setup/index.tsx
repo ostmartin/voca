@@ -1,4 +1,4 @@
-import { Button, Card, Skeleton, TextInput } from '@/shared';
+import { Button, Card, Skeleton, TextInput } from '@/shared/ui';
 import { type SessionSetup, useSessionSetup } from '../../hooks/use-session-setup';
 import { ConversationMode } from './components/conversation-mode';
 import { TopicOptions } from './components/topic-options';

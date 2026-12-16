@@ -1,5 +1,5 @@
 import { SessionPanel } from '@/features';
-import { ScreenHeading } from '@/shared';
+import { ScreenHeading } from '@/shared/ui';
 
 export function PracticeScreen() {
 	return (

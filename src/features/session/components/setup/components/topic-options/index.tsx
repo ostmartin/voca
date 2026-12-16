@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button, Card } from '@/shared';
+import { Button, Card } from '@/shared/ui';
 import { TOPICS } from '../../../../constants';
 
 type TopicOptionsProps = {

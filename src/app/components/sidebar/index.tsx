@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { Button, mergeClasses } from '@/shared';
-import { AppearanceSelector } from './components/appearance-selector';
+import { ThemeSwitcher } from '@/features';
+import { SidebarIcon } from '@/icons';
+import { mergeClasses } from '@/shared/helpers';
+import { Button } from '@/shared/ui';
 import { Navigation } from './components/navigation';
-import { SidebarIcon } from './components/sidebar-icon';
 import { NAVIGATION_ID, WORDMARK_CLASSES } from './constants';
 import { useSidebar } from './hooks/use-sidebar';
 
@@ -33,12 +34,18 @@ export function Sidebar() {
 					title={toggleLabel}
 					onClick={toggleSidebar}
 				>
-					<SidebarIcon name="sidebar" />
+					<SidebarIcon
+						width={20}
+						height={20}
+					/>
 				</Button>
 			</div>
 			<Navigation isCollapsed={isCollapsed} />
-			<div className="md:self-end">
-				<AppearanceSelector isCollapsed={isCollapsed} />
+			<div className="flex flex-col gap-3 text-xs text-muted md:self-end">
+				<span className={isCollapsed ? 'font-semibold uppercase md:hidden' : 'font-semibold uppercase'}>
+					Appearance
+				</span>
+				<ThemeSwitcher />
 			</div>
 		</aside>
 	);

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button } from '@/shared';
+import { Button } from '@/shared/ui';
 import type { Session } from '../../types';
 
 export function SavedSessions({

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { buttonClasses, Card, Skeleton } from '@/shared';
+import { buttonClasses, Card, Skeleton } from '@/shared/ui';
 import { PLACEHOLDER_TILES } from './constants';
 
 export function OverviewTiles() {

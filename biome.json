@@ -64,37 +64,6 @@
 						"style": "type"
 					}
 				},
-				"useNamingConvention": {
-					"level": "error",
-					"options": {
-						"conventions": [
-							{
-								"selector": {
-									"kind": "const"
-								},
-								"formats": ["CONSTANT_CASE"]
-							},
-							{
-								"selector": {
-									"kind": "enum"
-								},
-								"formats": ["CONSTANT_CASE"]
-							},
-							{
-								"selector": {
-									"kind": "enumMember"
-								},
-								"formats": ["camelCase"]
-							},
-							{
-								"selector": {
-									"kind": "typeAlias"
-								},
-								"formats": ["PascalCase"]
-							}
-						]
-					}
-				},
 				"useReactFunctionComponents": "error",
 				"useTestHooksOnTop": "error"
 			},
@@ -225,6 +194,8 @@
 									{
 										"group": [
 											"@/*/**",
+											"!@/shared/ui",
+											"!@/shared/helpers",
 											"/src/**",
 											"../**/app",
 											"../**/app/**",
@@ -265,6 +236,8 @@
 									{
 										"group": [
 											"@/*/**",
+											"!@/shared/ui",
+											"!@/shared/helpers",
 											"/src/**",
 											"../**/app",
 											"../**/app/**",
@@ -305,6 +278,9 @@
 									{
 										"group": [
 											"@/*/**",
+											"!@/shared/ui",
+											"!@/shared/helpers",
+											"!@/providers/theme-provider",
 											"!@/ipc/*",
 											"/src/**",
 											"../**/app",

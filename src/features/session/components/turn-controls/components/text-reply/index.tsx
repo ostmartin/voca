@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Button, TextInput } from '@/shared';
+import { Button, TextInput } from '@/shared/ui';
 
 export function TextReply({ send, desktop }: { send: (text: string) => void; desktop: boolean }) {
 	const REPLY_ID = useId();

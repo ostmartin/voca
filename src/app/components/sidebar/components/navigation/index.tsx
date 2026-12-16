@@ -1,7 +1,6 @@
 import { createLink } from '@tanstack/react-router';
-import { NavigationItem } from '@/shared';
+import { NavigationItem } from '@/shared/ui';
 import { NAVIGATION_ID } from '../../constants';
-import { SidebarIcon } from '../sidebar-icon';
 import { NAVIGATION } from './constants';
 
 const NAVIGATION_LINK = createLink(NavigationItem);
@@ -17,7 +16,7 @@ export function Navigation({ isCollapsed }: NavigationProps) {
 			aria-label="Main navigation"
 			className="flex flex-wrap gap-1.5 md:flex-col"
 		>
-			{NAVIGATION.map(({ label, icon, to, isPlaceholder }) => (
+			{NAVIGATION.map(({ label, icon: Icon, to, isPlaceholder }) => (
 				<NAVIGATION_LINK
 					key={label}
 					to={to}
@@ -27,7 +26,10 @@ export function Navigation({ isCollapsed }: NavigationProps) {
 					title={isCollapsed ? label : undefined}
 					isCollapsed={isCollapsed}
 				>
-					<SidebarIcon name={icon} />
+					<Icon
+						width={20}
+						height={20}
+					/>
 					<span className={isCollapsed ? 'md:hidden' : undefined}>{label}</span>
 				</NAVIGATION_LINK>
 			))}

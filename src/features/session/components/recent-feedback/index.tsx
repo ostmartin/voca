@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button, Card, Dialog } from '@/shared';
+import { Button, Card, Dialog } from '@/shared/ui';
 import { useRecentFeedback } from '../../hooks/use-recent-feedback';
 import { Review } from '../review';
 

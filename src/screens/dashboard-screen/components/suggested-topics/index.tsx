@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Card, Skeleton } from '@/shared';
+import { Card, Skeleton } from '@/shared/ui';
 import { TOPIC_SLOTS } from './constants';
 
 export function SuggestedTopics() {

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Card } from '@/shared';
+import { Card } from '@/shared/ui';
 import { SESSION_MODE } from '../../constants';
 import type { Session } from '../../types';
 

@@ -1,23 +1,51 @@
 # Working in Voca
 
-## Before changing code
+## Project Context
 
-- Read the [shared conventions](./CODE_CONVENTIONS.md) and the conventions for the area you are changing ([frontend](./src/CODE_CONVENTIONS.md) or [backend](./src-tauri/CODE_CONVENTIONS.md)).
-- Add a `flow.md` alongside each new feature. When changing a feature's behavior, read its `flow.md` and update it in the same change.
-- For local setup or launch, follow [Run locally](./README.md#run-locally).
-- For a UI design change, use Figma MCP to inspect the [Voca design](https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca) and verify the implementation against it. Edit the design only when requested.
+- Read the [product definition](./docs/PRODUCT.md) and follow the
+[development workflow](./docs/DEVELOPMENT.md).
+- Before working on a feature, read its `flow.md` and `spec.feature`
+under `docs/features/<feature>/` as described in
+[Feature Specification](./docs/DEVELOPMENT.md#feature-specification).
+- Consult [ARCHITECTURE.md](./docs/ARCHITECTURE.md) when the task affects
+architectural boundaries, contracts, data ownership, or integrations.
 
-## Maintaining documentation and agent guidance
+## Code Conventions
 
-- Add and update feature `flow.md` files as part of the associated feature change.
-- For all other documentation and agent guidance, use [project-docs-maintenance](./.agents/skills/project-docs-maintenance/SKILL.md) and obtain explicit user approval for the draft before applying it.
+Before changing code, read the applicable conventions:
+- [Shared](./CODE_CONVENTIONS.md)
+- [Frontend](./src/CODE_CONVENTIONS.md)
+- [Backend](./src-tauri/CODE_CONVENTIONS.md)
+
+## UI
+
+Inspect the [Voca design](https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca)
+and verify UI changes against it.
+
+- Use Figma MCP when it is available and its usage limit has not been reached.
+- If Figma MCP is unavailable or its usage limit has been reached, obtain
+  the user's confirmation before accessing Figma through their browser.
+- Edit the design only when requested.
+
+## Approval
+
+Obtain explicit approval before:
+
+- Resolving open product requirements.
+- Changing the approved task scope or plan.
+- Changing architecture or project-wide conventions.
+- Adding, removing, or replacing dependencies.
+- Modifying documentation or agent instructions.
+- Performing operations that may cause data loss.
+
+## Documentation
+
+- Present proposed documentation and agent instruction changes
+for approval before editing.
+- Apply only approved changes.
 
 ## Verification
 
-Run commands from the repository root.
-
-- For code changes, run `bun run check` and review the diff.
-- For frontend changes, also run `bun run test:frontend` and `bun run build`.
-- For Rust, native macOS, or SQLite changes, also run `bun run test:rust`.
-- When the Rust IPC contract changes, run `bun run specta-bindings:generate` and review the generated diff under `src/ipc/`.
-- For microphone, transcription, or playback changes, use **Local demo** to record a reply, verify the transcript and playback, then end and reopen the session.
+- Follow the [Verification](./docs/DEVELOPMENT.md#verification) and
+[Task Lifecycle](./docs/DEVELOPMENT.md#task-lifecycle) procedures.
+- For local setup and execution, follow [Run Locally](./README.md#run-locally).

@@ -22,7 +22,7 @@ Specta-generated TypeScript bindings.
 | Supporting | Voice Interaction, AI Interaction, Operational Analytics, Settings, Data Management. |
 | Technical | Persistence, IPC, shared UI, technical utilities. |
 
-Product responsibilities are defined in [PRODUCT.md](./PRODUCT.md).
+Product responsibilities are defined in [Domain Decomposition](./PRODUCT.md#domain-decomposition).
 
 ### Dependencies
 

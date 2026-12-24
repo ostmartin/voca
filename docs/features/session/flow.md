@@ -1,5 +1,10 @@
 # Practice session
 
+> This document describes the current PoC implementation.
+> [Speaking Practice](../../PRODUCT.md#speaking-practice) and
+> [spec.feature](./spec.feature) define the expected product behavior.
+> Implementation paths refer to src/features/session/.
+
 1. The learner enters a topic and starts a Gemini or Local demo session. In the desktop Local demo, Voca builds an opening question and follow-up replies from templates and gives feedback based on phrase matches. All of this runs locally. The browser demo uses the same kind of sample replies and feedback in a text-only session.
 2. In either desktop mode, the learner can type a reply or record one. Recording requires permission and stops automatically after 55 seconds. Apple's on-device speech recognition model transcribes the audio in US English. Voca saves the transcript locally before requesting the next reply.
 3. In Gemini mode, Gemini streams the reply. In Local demo, Voca produces the reply locally. The desktop app shows the reply in the transcript and reads it aloud with the macOS US English system voice. Recording becomes available again after playback.

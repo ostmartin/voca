@@ -16,6 +16,7 @@
 		"preview": "vite preview",
 		"tauri": "tauri",
 		"check": "biome check .",
+		"verify": "bun run check && bun run test:frontend && bun run test:rust && bun run build",
 		"check:staged": "biome check --staged --no-errors-on-unmatched",
 		"check:fix": "biome check --write",
 		"specta-bindings:generate": "cargo test --locked --manifest-path src-tauri/Cargo.toml --lib export_ipc_bindings -- --ignored",

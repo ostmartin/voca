@@ -1,51 +1,36 @@
 # Working in Voca
 
-## Project Context
+## Project context
 
 - Read the [product definition](./docs/PRODUCT.md) and follow the
-[development workflow](./docs/DEVELOPMENT.md).
-- Before working on a feature, read its `flow.md` and `spec.feature`
-under `docs/features/<feature>/` as described in
-[Feature Specification](./docs/DEVELOPMENT.md#feature-specification).
-- Consult [ARCHITECTURE.md](./docs/ARCHITECTURE.md) when the task affects
-architectural boundaries, contracts, data ownership, or integrations.
+  [development workflow](./docs/DEVELOPMENT.md).
+- For feature work, read `docs/features/<feature>/spec.feature`.
+- Consult [architecture](./docs/ARCHITECTURE.md) for changes to module
+  boundaries, contracts, data ownership, or integrations.
+- Follow [Run Locally](./README.md#run-locally) for setup and execution.
 
-## Code Conventions
+## Code conventions
 
-Before changing code, read the applicable conventions:
-- [Shared](./CODE_CONVENTIONS.md)
-- [Frontend](./src/CODE_CONVENTIONS.md)
-- [Backend](./src-tauri/CODE_CONVENTIONS.md)
+Before editing code, read the [shared conventions](./CODE_CONVENTIONS.md)
+and the applicable [frontend](./src/CODE_CONVENTIONS.md) or
+[backend](./src-tauri/CODE_CONVENTIONS.md) conventions.
 
 ## UI
 
-Inspect the [Voca design](https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca)
-and verify UI changes against it.
-
-- Use Figma MCP when it is available and its usage limit has not been reached.
-- If Figma MCP is unavailable or its usage limit has been reached, obtain
-  the user's confirmation before accessing Figma through their browser.
-- Edit the design only when requested.
+Verify UI changes against the [Voca design](https://www.figma.com/design/WfixO00fanDlpneIOhPa1i/Voca)
+using Figma MCP. If MCP cannot access it, ask before using the browser.
+Edit the design only when requested.
 
 ## Approval
 
-Obtain explicit approval before:
+Follow the active skill’s approval gates. Ask before proceeding when:
 
-- Resolving open product requirements.
-- Changing the approved task scope or plan.
-- Changing architecture or project-wide conventions.
-- Adding, removing, or replacing dependencies.
-- Modifying documentation or agent instructions.
-- Performing operations that may cause data loss.
+- Requirements are unclear or conflict. Ask the user to decide.
+- The agreed outcome, scope, or plan needs to change. Show the revision.
+- Architecture, project conventions, or dependencies need to change.
+  Show the proposed change.
+- Documentation or agent instructions need edits. Show the proposed text.
+- An operation would delete data, overwrite existing work, or rewrite
+  Git history. State what could be lost.
 
-## Documentation
-
-- Present proposed documentation and agent instruction changes
-for approval before editing.
-- Apply only approved changes.
-
-## Verification
-
-- Follow the [Verification](./docs/DEVELOPMENT.md#verification) and
-[Task Lifecycle](./docs/DEVELOPMENT.md#task-lifecycle) procedures.
-- For local setup and execution, follow [Run Locally](./README.md#run-locally).
+Reuse explicit approval already given for the action.

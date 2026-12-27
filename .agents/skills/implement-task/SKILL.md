@@ -5,74 +5,88 @@ description: Implement an agreed Voca issue and publish a PR after developer acc
 
 # Implement a Voca task
 
-Start with an explicit `$implement-task` invocation and an issue number
-or URL. Use `gh` for `ostmartin/voca`. Follow `AGENTS.md` and
-`docs/DEVELOPMENT.md`.
+Start with an explicit `$implement-task` invocation and a Voca issue
+number or URL. Use `gh` for `ostmartin/voca` and follow `AGENTS.md`.
 
-## Working records
-
-Create `temp/analysis.md` for the issue, scope, criteria,
-and requirement decisions. Use `temp/planning.md` for the plan,
-approvals, progress, verification results, and next action. Include
-the issue URL in both and update them as work progresses.
-
-On resume, read both records and check the issue, branch, local diff,
-commits, and PR as applicable. Continue from the first unfinished step.
-Preserve records belonging to another issue. Ask again when an approval
-cannot be confirmed for the current plan or diff.
+Write both stage outputs as concise Markdown for developer review.
+Include the issue URL in each. Preserve records for other issues.
 
 ## 1. Analysis
 
-Read the issue, relevant comments, and affected project sources. Check
-dependencies, existing branch or PR, and local changes. Resolve open
-requirements with the developer. Continue when scope and acceptance
-criteria are clear and blockers are resolved.
+Write `temp/artifacts/implement-task/analysis.md` as a brief for the developer. Include the issue
+URL and summarize the task context from the issue, relevant comments,
+and project sources. Capture the agreed outcome, applicable business
+rules and constraints, and any new findings or decisions that affect
+implementation. Link to the sources for details.
+
+Resolve open requirements and blockers with the developer. Present
+the completed `temp/artifacts/implement-task/analysis.md` and obtain explicit confirmation
+before starting Planning.
 
 ## 2. Planning
 
-Write the approach, steps, and checks for each criterion. Identify
-documentation updates and any manual checks the developer must perform.
+Write `temp/artifacts/implement-task/planning.md` as numbered, imperative instructions that
+another agent can execute without reading the issue or analysis.
+For each step:
+
+- Name the exact repository-relative paths and symbols to add, edit,
+  move, rename, or remove.
+- State the concrete edit. For moves, name the source, destination,
+  and new owner. For renames, give the old and new names. For contract
+  changes, specify the new signature or data shape and name the callers
+  to update.
+- Name the command or test to run and the expected result.
+
+Apply the architecture and code conventions in the edits themselves.
+Keep business rules and rationale in `temp/artifacts/implement-task/analysis.md`. Refer to
+specific scenarios by name when a step needs them for verification.
+Replace broad instructions such as "refactor the session feature"
+with edits to named files and symbols before requesting approval.
+
+Add a `Dependency changes` section. If none are needed, write `None`.
+For each proposed change, list the manifest or lockfile path, package,
+exact version or feature change, and reason. Include expected
+transitive lockfile changes. Obtain explicit approval for these entries
+in addition to plan approval. General plan approval is insufficient.
+
 Present the plan and record explicit approval before implementation.
 
 ## 3. Implementation
 
-For repository changes, check `gh issue develop --list <issue>`.
-Reuse the matching branch when resuming. Otherwise run
-`gh issue develop <issue> --checkout` and use GitHub’s generated name.
-Confirm the branch and preserve unrelated local changes.
+For repository changes, look up the linked branch with
+`gh issue develop --list <issue>`. Reuse the task branch or create it with
+`gh issue develop <issue> --checkout`. Preserve unrelated local changes.
 
-Execute the plan and run focused checks. Use a regression test for bugs,
-approved scenarios for features, behavior checks for refactors, and
-checks of the agreed artifact for chores, research, or design. Show
-documentation edits for approval before applying them.
-
-Return affected work to Analysis for new requirements or Planning for
-material changes to the plan. Ask the developer about blockers that need
-a decision and continue independent approved work. Move to Verification
-with the planned result complete and repository changes uncommitted.
+Apply the approved steps and run their focused checks. Before making
+any unapproved dependency change, including a temporary one or enabling
+a feature on an existing dependency, return to Planning and obtain
+explicit approval for the exact change. For IPC changes, run
+`bun run specta-bindings:generate` and review the generated diff.
+Return to Analysis for new requirements or Planning for material plan
+changes. Escalate blockers that need a developer decision. Keep the
+changes uncommitted until acceptance.
 
 ## 4. Verification
 
-Run applicable checks from `docs/DEVELOPMENT.md`. Follow `README.md`
-for Local Demo and `AGENTS.md` for Figma. Record actual results,
-including manual checks performed by the developer. Review the full
-diff or deliverable and map each criterion to evidence. Fix defects
-within scope and rerun affected checks.
-
-Present the verified result. A failed or omitted mandatory check blocks
-Acceptance unless the developer explicitly approves an exception.
-Record the actual result and any approved exception.
+Run `bun run verify` for code changes and the planned checks for other
+deliverables. Review the final result against the issue criteria.
+Record a short review summary in `temp/artifacts/implement-task/planning.md` and present it.
+A failed or omitted required check needs an explicit exception before
+acceptance.
 
 ## 5. Acceptance
 
-Obtain explicit approval of the verified diff and PR publication.
-Then create a Conventional Commit with the normal hooks, push it, and
-open or update the PR. Include the issue reference, change summary,
-verification results, and known limitations. If the diff changes after
-approval, repeat affected checks and obtain approval again before pushing.
+Obtain explicit approval of the verified changes and PR publication.
+Then commit with the normal hooks, push, and open or update the PR.
+If the approved diff changes, repeat affected checks and obtain approval
+again before pushing. Confirm the PR contains the approved commit, then
+delete the two stage outputs and return the PR link and commit ID.
 
-After a partial failure, inspect the commit, remote branch, and PR
-before retrying. Confirm that the PR contains the approved commit,
-delete this issue’s working records, and return the PR link and commit ID.
-For a deliverable outside the repository, hand it over, obtain explicit
-acceptance, and delete the working records.
+For a deliverable outside the repository, hand it over for explicit
+acceptance and delete the stage outputs once accepted.
+
+## Resume
+
+Use the stage outputs as references. Confirm the current state against
+the issue, branch, diff, commits, and PR before continuing from the
+first unfinished step. Ask again if approval cannot be confirmed.

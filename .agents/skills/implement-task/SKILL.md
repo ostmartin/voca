@@ -13,22 +13,43 @@ Include the issue URL in each. Preserve records for other issues.
 
 ## 1. Analysis
 
-Write `temp/analysis.md` as a brief for the developer. Include the issue
+Write `temp/artifacts/implement-task/analysis.md` as a brief for the developer. Include the issue
 URL and summarize the task context from the issue, relevant comments,
 and project sources. Capture the agreed outcome, applicable business
 rules and constraints, and any new findings or decisions that affect
 implementation. Link to the sources for details.
 
 Resolve open requirements and blockers with the developer. Present
-the completed `temp/analysis.md` and obtain explicit confirmation
+the completed `temp/artifacts/implement-task/analysis.md` and obtain explicit confirmation
 before starting Planning.
 
 ## 2. Planning
 
-Write `temp/planning.md` as an ordered technical plan. For each step,
-name what changes, where, and how to verify it. Identify affected
-contracts or data owners where relevant. Present the plan and record
-explicit approval before implementation.
+Write `temp/artifacts/implement-task/planning.md` as numbered, imperative instructions that
+another agent can execute without reading the issue or analysis.
+For each step:
+
+- Name the exact repository-relative paths and symbols to add, edit,
+  move, rename, or remove.
+- State the concrete edit. For moves, name the source, destination,
+  and new owner. For renames, give the old and new names. For contract
+  changes, specify the new signature or data shape and name the callers
+  to update.
+- Name the command or test to run and the expected result.
+
+Apply the architecture and code conventions in the edits themselves.
+Keep business rules and rationale in `temp/artifacts/implement-task/analysis.md`. Refer to
+specific scenarios by name when a step needs them for verification.
+Replace broad instructions such as "refactor the session feature"
+with edits to named files and symbols before requesting approval.
+
+Add a `Dependency changes` section. If none are needed, write `None`.
+For each proposed change, list the manifest or lockfile path, package,
+exact version or feature change, and reason. Include expected
+transitive lockfile changes. Obtain explicit approval for these entries
+in addition to plan approval. General plan approval is insufficient.
+
+Present the plan and record explicit approval before implementation.
 
 ## 3. Implementation
 
@@ -36,7 +57,10 @@ For repository changes, look up the linked branch with
 `gh issue develop --list <issue>`. Reuse the task branch or create it with
 `gh issue develop <issue> --checkout`. Preserve unrelated local changes.
 
-Apply the approved plan and run focused checks. For IPC changes, run
+Apply the approved steps and run their focused checks. Before making
+any unapproved dependency change, including a temporary one or enabling
+a feature on an existing dependency, return to Planning and obtain
+explicit approval for the exact change. For IPC changes, run
 `bun run specta-bindings:generate` and review the generated diff.
 Return to Analysis for new requirements or Planning for material plan
 changes. Escalate blockers that need a developer decision. Keep the
@@ -46,7 +70,7 @@ changes uncommitted until acceptance.
 
 Run `bun run verify` for code changes and the planned checks for other
 deliverables. Review the final result against the issue criteria.
-Record a short review summary in `temp/planning.md` and present it.
+Record a short review summary in `temp/artifacts/implement-task/planning.md` and present it.
 A failed or omitted required check needs an explicit exception before
 acceptance.
 

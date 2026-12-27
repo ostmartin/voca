@@ -6,9 +6,13 @@ international environment.
 
 ## Current implementation
 
-Voca is a proof of concept. See the [product definition](./docs/PRODUCT.md)
-and [feature specifications](./docs/features/) for expected behavior, and
-the [architecture](./docs/ARCHITECTURE.md) for approved module boundaries.
+The current application is a proof of concept (PoC) and is treated as
+legacy. It documents what was explored. New features are implemented
+from scratch according to the approved project documentation.
+
+Do not use the PoC as a reference for feature structure, implementation
+patterns, or user-facing behavior. Compatibility with PoC APIs, storage
+formats, and data is not required.
 
 - Desktop practice supports Gemini and Local Demo. The browser preview
   runs a separate text-only demo.

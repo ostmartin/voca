@@ -128,6 +128,17 @@
 			"linter": {
 				"rules": {
 					"style": {
+						"useNamingConvention": {
+							"level": "error",
+							"options": {
+								"conventions": [
+									{ "selector": { "kind": "const", "scope": "global" }, "formats": ["CONSTANT_CASE"] },
+									{ "selector": { "kind": "variable" }, "formats": ["camelCase"] },
+									{ "selector": { "kind": "enum" }, "formats": ["CONSTANT_CASE"] },
+									{ "selector": { "kind": "enumMember" }, "formats": ["camelCase"] }
+								]
+							}
+						},
 						"useFilenamingConvention": {
 							"level": "error",
 							"options": {

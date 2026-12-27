@@ -58,7 +58,12 @@ supported by basic session history.
 5. Receive a context-aware, streamed AI response with voice playback
    and continue the conversation. View the conversation transcript
    throughout the session.
-6. Complete the session and optionally request feedback.
+6. Complete or cancel the session.
+
+Speaking Practice includes [text sessions](./features/text-session/spec.feature),
+[voice input](./features/voice-input/spec.feature), and
+[session recovery](./features/session-recovery/spec.feature). Each
+capability has its own specification and delivery scope.
 
 **Business Rules**
 
@@ -79,6 +84,9 @@ supported by basic session history.
 conversation activity.
 
 ### Language Feedback
+
+[Language Feedback](./features/language-feedback/spec.feature) handles
+requests for feedback on completed sessions.
 
 **Feedback Structure**
 
@@ -103,6 +111,11 @@ fluency assessment, and numerical language proficiency scores.
 Audio is not provided to the AI provider.
 
 ### Session History
+
+[Session History](./features/session-history/spec.feature) provides
+read-only access to completed sessions, their transcripts, and any
+available feedback. It can offer a feedback action owned by Language
+Feedback.
 
 **Capabilities and Rules**
 

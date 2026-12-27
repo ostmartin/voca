@@ -16,12 +16,22 @@ Use [`define-task`](../.agents/skills/define-task/SKILL.md) to define and
 publish issues and [`implement-task`](../.agents/skills/implement-task/SKILL.md)
 to carry out agreed work.
 
-During Analysis, check the [current implementation notes](../README.md#current-implementation)
-for gaps relevant to the task.
+Implement new features from scratch within the module boundaries defined
+in [Architecture](./ARCHITECTURE.md). Follow the approved
+[product definition](./PRODUCT.md), feature specification, issue scope,
+and [code conventions](../CODE_CONVENTIONS.md). Do not extend, copy,
+or adapt the PoC implementation. Inspect PoC code only to identify
+integration points that the approved implementation will replace.
+
+During Analysis, identify the owning product module, the applicable
+specification scenarios, and the capabilities excluded from the issue.
+Resolve conflicts or missing design decisions before Planning.
 
 ## Feature Specification
 
 Maintain expected behavior in `docs/features/<feature>/spec.feature`.
+Keep each specification scoped to one capability. Link the relevant
+scenarios from the issue and list adjacent capabilities under Out of Scope.
 Update scenarios when expected behavior changes and verify against the
 approved scenarios.
 

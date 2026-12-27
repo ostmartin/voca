@@ -69,13 +69,14 @@ Data Management coordinates data lifecycle operations.
 - Apply related data changes atomically.
 - Keep long-running external operations outside database transactions.
 - Reject outdated and cancelled operation results.
-- Isolate demo and test data from learning data.
+- Isolate automated test data from the application's SQLite database.
 - Suspend voice interaction and cancel incomplete conversation
   generation when leaving practice.
 - Restore persistent state rather than interrupted operations.
 
-Compatibility with obsolete PoC data is not required. After
-stabilization, preserve learning data through versioned migrations.
+The approved persistence model starts with a new schema. PoC storage
+formats and data require no compatibility, import, or migration.
+After stabilization, preserve learning data through versioned migrations.
 
 ## 4. Integrations
 
@@ -97,7 +98,7 @@ Product modules own AI instructions, context, and domain validation.
 - Keep credentials local and exclude private data from diagnostics.
 - Record actual provider, model, and available usage metadata.
 - Keep operational measurements independent of practice workflows.
-- Support one active real provider and a Local Demo adapter.
+- Select one active AI provider at application startup.
 
 ### Voice Interaction
 
@@ -202,17 +203,23 @@ integration contracts, failures, interruptions, and recovery.
 | --- | --- |
 | Unit | Bun Test, Rust tests. |
 | Integration | Persistence, module and integration contracts. |
-| E2E | Playwright, with IPC substitution where necessary. |
+| E2E | Playwright with typed Tauri IPC substitutes and isolated test data. |
 
-Run E2E scenarios with isolated test data and a substitute AI adapter
-without calling paid models. Add the E2E suite to `bun run verify` when it
-is available.
+Run Playwright through the normal application routes. Use IPC fixtures
+that return deterministic responses and stream events. Give each test
+isolated fixture data and keep live provider calls outside the suite.
+Add the E2E suite to `bun run verify` when it is available.
 
 Business rules are tested at their authoritative owner.
 No mandatory global coverage threshold.
 
-Local Demo uses the same application workflows with a substitute AI
-adapter and isolated data. No independent Browser Demo implementation.
+### Local Development
+
+Use `bun run dev:local` to launch the desktop application with a
+substitute AI provider selected at startup. Both `bun run dev` and
+`bun run dev:local` use the same SQLite database, UI, typed Tauri IPC,
+and backend services. Provider substitution is a startup setting
+outside the session model and session setup UI.
 
 ## 7. Open Decisions
 

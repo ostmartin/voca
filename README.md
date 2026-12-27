@@ -4,6 +4,19 @@ Voca is a personal AI-powered English speaking practice application
 for software engineers who want to communicate confidently in an
 international environment.
 
+## Current implementation
+
+Voca is a proof of concept. See the [product definition](./docs/PRODUCT.md)
+and [feature specifications](./docs/features/) for expected behavior, and
+the [architecture](./docs/ARCHITECTURE.md) for approved module boundaries.
+
+- Desktop practice supports Gemini and Local Demo. The browser preview
+  runs a separate text-only demo.
+- Desktop voice input sends recognized text automatically. The PoC
+  generates feedback when a session with learner replies ends.
+- Desktop sessions are stored in SQLite. Local Demo can share learning
+  data.
+
 ## Technology Stack
 
 | Area | Technologies |
@@ -46,27 +59,3 @@ international environment.
 bun run setup
 bun run dev
 ```
-
-## Development Commands
-
-```sh
-bun run check
-bun run check:fix <paths>
-bun run test:frontend
-bun run test:rust
-bun run build
-bun run specta-bindings:generate
-bun run commit
-```
-
-## Local Demo Verification
-
-Use a disposable development data environment. The current PoC
-does not guarantee isolation of demo and learning data.
-
-1. Start the desktop application in Local Demo mode.
-2. Start a speaking session.
-3. Record a reply and verify its transcript.
-4. Verify AI response playback.
-5. End the session and reopen it.
-6. Verify that the saved session data is available.

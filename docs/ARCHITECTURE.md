@@ -203,7 +203,10 @@ integration contracts, failures, interruptions, and recovery.
 | Unit | Bun Test, Rust tests. |
 | Integration | Persistence, module and integration contracts. |
 | E2E | Playwright, with IPC substitution where necessary. |
-| Manual | Desktop integration, native voice behavior, AI quality. |
+
+Run E2E scenarios with isolated test data and a substitute AI adapter
+without calling paid models. Add the E2E suite to `bun run verify` when it
+is available.
 
 Business rules are tested at their authoritative owner.
 No mandatory global coverage threshold.

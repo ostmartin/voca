@@ -1,8 +1,3 @@
-export enum SESSION_MODE {
-	gemini = 'gemini',
-	demo = 'demo',
-}
-
 export enum SPEAKER {
 	learner = 'learner',
 	colleague = 'colleague',
@@ -52,4 +47,3 @@ export const STATUS: Record<PHASE, string> = {
 };
 
 export const RECORDING_LIMIT_MS = 55_000;
-export const SESSION_STORAGE_KEY = 'voca.sessions.v1';

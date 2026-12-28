@@ -5,7 +5,7 @@ Feature: Session History
     When the learner opens session history
     Then completed learning sessions are listed chronologically
     And sessions without feedback are included
-    And canceled and Local Demo sessions are excluded
+    And canceled sessions are excluded
 
   Scenario: View a completed session
     Given a completed session

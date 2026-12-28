@@ -1,15 +1,15 @@
 use super::{
     SessionService,
-    domain::{SessionMode, TurnInput},
+    domain::TurnInput,
     service::{ReplyAction, ReplyEvent},
 };
-use crate::database::Database;
+use crate::{ai::Provider, database::Database};
 use serde_json::{Value, json};
 use std::path::Path;
 
 fn session(id: &str, turns: Value) -> Value {
     json!({
-        "id": id, "topic": "Explain a decision", "mode": "demo", "model": null,
+        "id": id, "topic": "Explain a decision", "model": null,
         "startedAt": 1, "endedAt": null, "turns": turns, "feedback": null,
         "replyLatencies": [120], "callsWithoutUsage": 2,
         "usage": [{
@@ -17,47 +17,6 @@ fn session(id: &str, turns: Value) -> Value {
             "thoughtsTokenCount": 3, "cachedContentTokenCount": 4
         }]
     })
-}
-
-#[test]
-fn imports_legacy_sessions_once_and_preserves_history_and_turn_ids() {
-    tauri::async_runtime::block_on(async {
-        let database = Database::open(Path::new(":memory:")).unwrap();
-        let store = database.sessions();
-        let mut completed = session(
-            "completed",
-            json!([
-                {"speaker": "learner", "text": "The same sentence."},
-                {"speaker": "learner", "text": "The same sentence."},
-                {"id": "existing", "speaker": "colleague", "text": "Why?"}
-            ]),
-        );
-        completed["endedAt"] = json!(2);
-        completed["feedback"] = json!({
-            "corrections": [], "alternatives": [], "recommendation": "Explain your trade-off."
-        });
-        let legacy = json!({"active": completed, "history": [completed]}).to_string();
-        assert!(
-            matches!(store.load(Some("{".into())).await, Err(error) if error.code == "session_import")
-        );
-
-        let imported = store.load(Some(legacy.clone())).await.unwrap();
-        completed["turns"][0]["id"] = json!("legacy-0");
-        completed["turns"][1]["id"] = json!("legacy-1");
-        assert_eq!(
-            serde_json::to_value(imported).unwrap(),
-            json!({
-                "active": completed, "history": [completed]
-            })
-        );
-        store.select(None).await.unwrap();
-        assert_eq!(
-            serde_json::to_value(store.load(Some(legacy)).await.unwrap()).unwrap(),
-            json!({
-                "active": null, "history": [completed]
-            })
-        );
-    });
 }
 
 #[test]
@@ -70,7 +29,7 @@ fn updating_a_reply_rejects_an_outdated_session_snapshot() {
             .await
             .unwrap();
         let stale = store.active().await.unwrap().unwrap();
-        first.session.complete_reply("First reply".into(), None);
+        first.session.complete_reply("First reply".into());
         store.update_reply(first).await.unwrap();
 
         assert!(
@@ -87,12 +46,11 @@ fn restores_pending_reply_and_feedback_and_preserves_completed_history() {
         let path = std::env::temp_dir().join(format!("voca-test-{}.sqlite3", uuid::Uuid::new_v4()));
         let database = Database::open(&path).unwrap();
         let store = database.sessions();
-        let service = SessionService::new(database.sessions());
+        let service = SessionService::new(database.sessions(), Provider::Local);
         service
             .reply(
                 ReplyAction::Start {
                     topic: "Explain a decision".into(),
-                    mode: SessionMode::Demo,
                 },
                 |_| {},
             )
@@ -125,8 +83,8 @@ fn restores_pending_reply_and_feedback_and_preserves_completed_history() {
 
         let database = Database::open(&path).unwrap();
         let store = database.sessions();
-        let service = SessionService::new(database.sessions());
-        let loaded = serde_json::to_value(service.load(None).await.unwrap()).unwrap();
+        let service = SessionService::new(database.sessions(), Provider::Local);
+        let loaded = serde_json::to_value(service.load().await.unwrap()).unwrap();
         assert_eq!(loaded["active"]["phase"], "retry-reply");
         let learner_id = loaded["active"]["session"]["turns"][1]["id"]
             .as_str()
@@ -178,8 +136,9 @@ fn restores_pending_reply_and_feedback_and_preserves_completed_history() {
         store.set_completion_interruption(false).await.unwrap();
         drop((store, service, database));
 
-        let service = SessionService::new(Database::open(&path).unwrap().sessions());
-        let loaded = serde_json::to_value(service.load(None).await.unwrap()).unwrap();
+        let service =
+            SessionService::new(Database::open(&path).unwrap().sessions(), Provider::Local);
+        let loaded = serde_json::to_value(service.load().await.unwrap()).unwrap();
         assert_eq!(loaded["active"]["phase"], "retry-review");
         assert_eq!(loaded["active"]["session"]["replyLatencies"], json!([125]));
         assert_eq!(
@@ -198,14 +157,23 @@ fn restores_pending_reply_and_feedback_and_preserves_completed_history() {
             loaded["active"]["session"]["endedAt"]
         );
         assert_eq!(
-            first["state"]["session"]["feedback"]["alternatives"][0]["original"],
-            "make a decision"
+            first["state"]["session"]["feedback"]["recommendation"],
+            "In your next session, explain one decision in three steps: the context, the trade-off, and the outcome."
         );
 
         service.select(None).await.unwrap();
         let restored = serde_json::to_value(service.select(Some(id)).await.unwrap()).unwrap();
         assert_eq!(restored, first["state"]);
-        let loaded = serde_json::to_value(service.load(None).await.unwrap()).unwrap();
+        let loaded = serde_json::to_value(service.load().await.unwrap()).unwrap();
+        assert_eq!(loaded["history"], json!([first["state"]["session"]]));
+        drop(service);
+        let service = SessionService::new(
+            Database::open(&path).unwrap().sessions(),
+            Provider::Gemini {
+                model: "gemini-test".into(),
+            },
+        );
+        let loaded = serde_json::to_value(service.load().await.unwrap()).unwrap();
         assert_eq!(loaded["history"], json!([first["state"]["session"]]));
         drop(service);
         std::fs::remove_file(path).unwrap();

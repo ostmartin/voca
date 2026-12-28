@@ -4,8 +4,8 @@ import type { useSession } from '../../helpers/use-session';
 import { TextReply } from './components/text-reply';
 
 export function TurnControls({ practice }: { practice: ReturnType<typeof useSession> }) {
-	const { active, phase, desktop, record, stop, send, finish, retryReply, reset } = practice;
-	const HAS_LEARNER_TURN = active?.turns.some(({ speaker }) => speaker === SPEAKER.learner);
+	const { active, phase, record, stop, send, finish, retryReply, reset } = practice;
+	const hasLearnerTurn = active?.turns.some(({ speaker }) => speaker === SPEAKER.learner);
 	if (phase === PHASE.complete) return <Button onClick={reset}>New session</Button>;
 	if (phase === PHASE.recording) {
 		return (
@@ -25,7 +25,7 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 		return (
 			<div className="flex flex-wrap gap-3">
 				<Button onClick={retryReply}>Retry colleague reply</Button>
-				{HAS_LEARNER_TURN && (
+				{hasLearnerTurn && (
 					<Button
 						variant="secondary"
 						onClick={finish}
@@ -33,7 +33,7 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 						End and get feedback
 					</Button>
 				)}
-				{!HAS_LEARNER_TURN && (
+				{!hasLearnerTurn && (
 					<Button
 						variant="secondary"
 						onClick={reset}
@@ -48,19 +48,16 @@ export function TurnControls({ practice }: { practice: ReturnType<typeof useSess
 	return (
 		<div className="space-y-4">
 			<div className="flex flex-wrap gap-3">
-				{desktop && <Button onClick={record}>Record reply</Button>}
+				<Button onClick={record}>Record reply</Button>
 				<Button
 					variant="secondary"
 					onClick={finish}
-					disabled={!HAS_LEARNER_TURN}
+					disabled={!hasLearnerTurn}
 				>
 					End and get feedback
 				</Button>
 			</div>
-			<TextReply
-				desktop={desktop}
-				send={send}
-			/>
+			<TextReply send={send} />
 		</div>
 	);
 }

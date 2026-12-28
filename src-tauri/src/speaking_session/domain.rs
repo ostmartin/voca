@@ -1,15 +1,8 @@
 use crate::AppError;
-use crate::gemini::{self, Alternative, Feedback, Speaker, Usage};
+use crate::ai::{self, Feedback, Speaker, Usage};
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
-
-#[derive(Clone, Copy, Deserialize, Serialize, specta::Type)]
-#[serde(rename_all = "lowercase")]
-pub enum SessionMode {
-    Gemini,
-    Demo,
-}
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
@@ -34,7 +27,6 @@ pub struct SessionTurn {
 pub struct Session {
     pub(crate) id: String,
     pub(super) topic: String,
-    pub(super) mode: SessionMode,
     model: Option<String>,
     pub(crate) started_at: i64,
     ended_at: Option<u64>,
@@ -88,7 +80,7 @@ impl From<Session> for SessionView {
 }
 
 impl Session {
-    pub(super) fn start(topic: String, mode: SessionMode) -> Result<Self, AppError> {
+    pub(super) fn start(topic: String, model: Option<String>) -> Result<Self, AppError> {
         let topic = topic.trim();
         if topic.is_empty() {
             return Err(AppError::new(
@@ -99,8 +91,7 @@ impl Session {
         Ok(Self {
             id: Uuid::new_v4().to_string(),
             topic: topic.to_owned(),
-            mode,
-            model: matches!(mode, SessionMode::Gemini).then(gemini::model_name),
+            model,
             started_at: now_ms() as i64,
             ended_at: None,
             turns: Vec::new(),
@@ -110,14 +101,6 @@ impl Session {
             usage: Vec::new(),
             calls_without_usage: 0,
         })
-    }
-
-    pub(crate) fn restore_turn_ids(&mut self) {
-        for (position, turn) in self.turns.iter_mut().enumerate() {
-            if turn.id.is_empty() {
-                turn.id = format!("legacy-{position}");
-            }
-        }
     }
 
     pub(super) fn prepare_reply(
@@ -190,85 +173,33 @@ impl Session {
         true
     }
 
-    pub(super) fn transcript(&self) -> Vec<gemini::Turn> {
+    pub(super) fn transcript(&self) -> Vec<ai::Turn> {
         self.turns
             .iter()
-            .map(|turn| gemini::Turn {
+            .map(|turn| ai::Turn {
                 speaker: turn.speaker,
                 text: turn.text.clone(),
             })
             .collect()
     }
 
-    pub(super) fn complete_reply(&mut self, text: String, usage: Option<Usage>) {
+    pub(super) fn complete_reply(&mut self, text: String) {
         self.turns.push(SessionTurn {
             id: Uuid::new_v4().to_string(),
             speaker: Speaker::Colleague,
             text: text.trim().to_owned(),
             input: None,
         });
-        self.record_usage(usage);
     }
 
-    pub(super) fn record_usage(&mut self, usage: Option<Usage>) {
+    pub(super) fn record_usage(&mut self, model: Option<&str>, usage: Option<Usage>) {
+        let Some(model) = model else { return };
+        self.model = Some(model.to_owned());
         if let Some(usage) = usage {
             self.usage.push(usage);
-        } else if matches!(self.mode, SessionMode::Gemini) {
+        } else {
             self.calls_without_usage += 1;
         }
-    }
-
-    pub(super) fn demo_reply(&self) -> String {
-        let mut learners = self
-            .turns
-            .iter()
-            .filter(|turn| turn.speaker == Speaker::Learner);
-        let Some(first) = learners.next() else {
-            return format!(
-                "Let's talk about {}. Can you walk me through a specific example from your work?",
-                self.topic
-            );
-        };
-        let (last, index) = learners
-            .enumerate()
-            .last()
-            .map_or((first, 0), |(index, turn)| (turn, index + 1));
-        let excerpt = last
-            .text
-            .split_whitespace()
-            .take(8)
-            .collect::<Vec<_>>()
-            .join(" ");
-        let questions = [
-            "What trade-off did you have to make?",
-            "How did you communicate that to your team?",
-            "What would you do differently next time?",
-        ];
-        format!(
-            "You mentioned “{}”. {}",
-            excerpt.trim_end_matches(['.', '!', '?']),
-            questions[index % questions.len()]
-        )
-    }
-
-    pub(super) fn demo_feedback(&self) -> Feedback {
-        let alternatives = [
-            ("make a decision", "decide on an approach"),
-            ("talk with my team", "discuss it with my team"),
-            ("fix the problem", "resolve the issue"),
-        ]
-        .into_iter()
-        .filter(|(original, _)| {
-            self.turns
-                .iter()
-                .any(|turn| turn.speaker == Speaker::Learner && turn.text.contains(original))
-        })
-        .map(|(original, replacement)| Alternative {
-            original: original.to_owned(),
-            replacement: replacement.to_owned(),
-        })
-        .collect();
-        Feedback::demo(alternatives, "In your next session, explain one decision in three steps: the context, the trade-off, and the outcome.".to_owned())
     }
 }
 

@@ -8,11 +8,8 @@ use tauri::{State, ipc::Channel};
 
 #[tauri::command]
 #[specta::specta]
-pub async fn load_sessions(
-    service: State<'_, SessionService>,
-    legacy: Option<String>,
-) -> Result<SessionHistory, AppError> {
-    service.load(legacy).await
+pub async fn load_sessions(service: State<'_, SessionService>) -> Result<SessionHistory, AppError> {
+    service.load().await
 }
 
 #[tauri::command]

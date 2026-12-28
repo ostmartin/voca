@@ -126,8 +126,7 @@ Feedback.
   of feedback availability.
 - Completed sessions cannot be resumed and are read-only.
   Viewing them does not modify an unfinished session.
-- Canceled and development demo sessions are excluded from
-  learning history.
+- Canceled sessions are excluded from learning history.
 
 **Out of Scope:** advanced search, filtering, sorting, and
 individual session deletion.
@@ -151,7 +150,6 @@ individual session deletion.
 - Full transcripts and feedback are retained without a predefined
   expiration period.
 - Users can inspect local data volume and clear all learning data.
-- Demo activity must not contaminate learning data.
 
 **Out of Scope:** automatic cleanup, storage quotas, backup,
 restoration, and individual session deletion.

@@ -5,7 +5,7 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	loadSessions: (legacy: string | null, options?: InvokeOptions) => __TAURI_INVOKE<SessionHistory_Serialize>("load_sessions", { legacy }, options),
+	loadSessions: (options?: InvokeOptions) => __TAURI_INVOKE<SessionHistory_Serialize>("load_sessions", undefined, options),
 	selectSession: (sessionId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<SessionView_Serialize | null>("select_session", { sessionId }, options),
 	sessionReply: (action: ReplyAction_Deserialize, events: Channel<ReplyEvent_Deserialize>, options?: InvokeOptions) => __TAURI_INVOKE<SessionResult_Serialize>("session_reply", { action, events }, options),
 	finishSession: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionResult_Serialize>("finish_session", { sessionId }, options),
@@ -37,9 +37,9 @@ export type Finding = {
 
 export type ReplyAction = ReplyAction_Serialize | ReplyAction_Deserialize;
 
-export type ReplyAction_Deserialize = { kind: "start"; topic: string; mode: SessionMode } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId?: string | null };
+export type ReplyAction_Deserialize = { kind: "start"; topic: string } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId?: string | null };
 
-export type ReplyAction_Serialize = { kind: "start"; topic: string; mode: SessionMode } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId: string | null };
+export type ReplyAction_Serialize = { kind: "start"; topic: string } | { kind: "submit"; sessionId: string; previousTurnId: string; text: string; input: TurnInput } | { kind: "retry"; sessionId: string; previousTurnId: string | null };
 
 export type ReplyEvent = ReplyEvent_Serialize | ReplyEvent_Deserialize;
 
@@ -60,8 +60,6 @@ export type SessionHistory_Serialize = {
 	active: SessionView_Serialize | null,
 	history: Session_Serialize[],
 };
-
-export type SessionMode = "gemini" | "demo";
 
 export type SessionPhase = "ready" | "retry-reply" | "retry-review" | "complete";
 
@@ -110,7 +108,6 @@ export type SessionView_Serialize = {
 export type Session_Deserialize = {
 	id: string,
 	topic: string,
-	mode: SessionMode,
 	model?: string | null,
 	startedAt: number,
 	endedAt?: number | null,
@@ -125,7 +122,6 @@ export type Session_Deserialize = {
 export type Session_Serialize = {
 	id: string,
 	topic: string,
-	mode: SessionMode,
 	model: string | null,
 	startedAt: number,
 	endedAt: number | null,

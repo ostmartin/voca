@@ -1,6 +1,6 @@
 import { speak } from '../services/voice-services';
 
-export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
+export function createStreamPlayback(onSpeaking: () => void) {
 	let buffer = '';
 	let received = '';
 	let startedAt: number | null = null;
@@ -9,13 +9,13 @@ export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
 	let queue = Promise.resolve();
 
 	function enqueue(text: string) {
-		if (!enabled || !text.trim()) return;
+		if (!text.trim()) return;
 		queue = queue.then(async () => {
 			if (failed || discarded) return;
 			onSpeaking();
 			try {
-				const TIMESTAMP = await speak(text.trim());
-				startedAt ??= TIMESTAMP;
+				const timestamp = await speak(text.trim());
+				startedAt ??= timestamp;
 			} catch {
 				failed = true;
 			}
@@ -26,8 +26,8 @@ export function createStreamPlayback(enabled: boolean, onSpeaking: () => void) {
 		received += delta;
 		buffer += delta;
 		// Keep the trailing sentence buffered until we see whitespace or the stream ends.
-		const SENTENCES = buffer.match(/^.*?[.!?]["”’]?(?=\s)/s);
-		let sentence = SENTENCES?.[0];
+		const sentences = buffer.match(/^.*?[.!?]["”’]?(?=\s)/s);
+		let sentence = sentences?.[0];
 		while (sentence) {
 			enqueue(sentence);
 			buffer = buffer.slice(sentence.length).trimStart();

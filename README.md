@@ -14,12 +14,10 @@ Do not use the PoC as a reference for feature structure, implementation
 patterns, or user-facing behavior. Compatibility with PoC APIs, storage
 formats, and data is not required.
 
-- Desktop practice supports Gemini and Local Demo. The browser preview
-  runs a separate text-only demo.
+- Desktop practice supports Gemini.
 - Desktop voice input sends recognized text automatically. The PoC
   generates feedback when a session with learner replies ends.
-- Desktop sessions are stored in SQLite. Local Demo can share learning
-  data.
+- Desktop sessions are stored in SQLite.
 
 ## Technology Stack
 
@@ -30,9 +28,9 @@ formats, and data is not required.
 | IPC | Specta |
 | Native | Objective-C, AVFoundation, Apple Speech |
 | Persistence | SQLite, rusqlite |
-| AI | Google Gemini, Local Demo |
+| AI | Google Gemini |
 | Development | Bun, Vite, Biome |
-| Testing | Bun Test, Cargo Test, Playwright (planned) |
+| Testing | Bun Test, Cargo Test, Playwright |
 | Git | Lefthook, Commitlint, Commitizen |
 | Design | Figma |
 
@@ -62,4 +60,12 @@ formats, and data is not required.
 ```sh
 bun run setup
 bun run dev
+bun run dev:local  # with a substitute AI provider
 ```
+
+`bun run dev` and `bun run dev:local` share the same SQLite database and
+session history.
+
+### UI Tests
+
+See [E2E testing](./docs/TESTING.md#e2e) for setup and test authoring.

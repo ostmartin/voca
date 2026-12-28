@@ -1,49 +1,49 @@
 import { expect, test } from 'bun:test';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { getDesktopReply } from '../services/session-services';
+import { getSessionReply } from '../services/session-services';
 
-test('sends desktop reply actions and renders the saved state and streamed text returned by Rust', async () => {
-	const SUBMIT = {
+test('sends session reply actions and renders the saved state and streamed text returned by Rust', async () => {
+	const submit = {
 		kind: 'submit',
 		sessionId: 'session',
 		previousTurnId: 'opening',
 		text: 'A local database.',
 		input: 'text',
 	};
-	const RETRY = { kind: 'retry', sessionId: 'session', previousTurnId: 'learner' };
-	const DELTA = { kind: 'delta', value: 'What trade-off did you make?' };
-	const PENDING = {
-		session: { id: 'session', turns: [{ id: 'learner', speaker: 'learner', text: SUBMIT.text }] },
+	const retry = { kind: 'retry', sessionId: 'session', previousTurnId: 'learner' };
+	const delta = { kind: 'delta', value: 'What trade-off did you make?' };
+	const pending = {
+		session: { id: 'session', turns: [{ id: 'learner', speaker: 'learner', text: submit.text }] },
 		phase: 'retry-reply',
 	};
-	const SAVED = { kind: 'session', value: PENDING };
-	const ERROR = { code: 'network', message: 'The provider was interrupted.' };
-	const RECEIVED = [];
-	const ORIGINAL_WINDOW = globalThis.window;
+	const saved = { kind: 'session', value: pending };
+	const error = { code: 'network', message: 'The provider was interrupted.' };
+	const received = [];
+	const originalWindow = globalThis.window;
 	globalThis.window = { crypto: globalThis.crypto };
 	try {
 		mockIPC((command, { action, events }) => {
 			expect(command).toBe('session_reply');
-			expect(action).toEqual(SUBMIT);
-			window.__TAURI_INTERNALS__.runCallback(events.id, { index: 0, message: SAVED });
-			return { state: PENDING, replyText: null, error: ERROR };
+			expect(action).toEqual(submit);
+			window.__TAURI_INTERNALS__.runCallback(events.id, { index: 0, message: saved });
+			return { state: pending, replyText: null, error: error };
 		});
-		await expect(getDesktopReply(SUBMIT, (event) => RECEIVED.push(event))).resolves.toEqual({
-			state: PENDING,
+		await expect(getSessionReply(submit, (event) => received.push(event))).resolves.toEqual({
+			state: pending,
 			replyText: null,
-			error: ERROR,
+			error: error,
 		});
 
 		mockIPC((command, { action, events }) => {
 			expect(command).toBe('session_reply');
-			expect(action).toEqual(RETRY);
-			window.__TAURI_INTERNALS__.runCallback(events.id, { index: 0, message: DELTA });
-			return { state: { ...PENDING, phase: 'ready' }, replyText: DELTA.value, error: null };
+			expect(action).toEqual(retry);
+			window.__TAURI_INTERNALS__.runCallback(events.id, { index: 0, message: delta });
+			return { state: { ...pending, phase: 'ready' }, replyText: delta.value, error: null };
 		});
-		const REPLY = await getDesktopReply(RETRY, (event) => RECEIVED.push(event));
-		expect(REPLY.state.phase).toBe('ready');
-		expect(RECEIVED).toEqual([SAVED, DELTA]);
+		const reply = await getSessionReply(retry, (event) => received.push(event));
+		expect(reply.state.phase).toBe('ready');
+		expect(received).toEqual([saved, delta]);
 	} finally {
-		globalThis.window = ORIGINAL_WINDOW;
+		globalThis.window = originalWindow;
 	}
 });

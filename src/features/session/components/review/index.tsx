@@ -1,31 +1,23 @@
 import { useId } from 'react';
 import { Card } from '@/shared/ui';
-import { SESSION_MODE } from '../../constants';
 import type { Session } from '../../types';
 
 export function Review({ session, showHeading = true }: { session: Session; showHeading?: boolean }) {
-	const TITLE_ID = useId();
+	const titleId = useId();
 	const { feedback } = session;
 	if (!feedback) return null;
 	return (
 		<section
-			aria-labelledby={showHeading ? TITLE_ID : undefined}
+			aria-labelledby={showHeading ? titleId : undefined}
 			className="space-y-5"
 		>
-			{(showHeading || session.mode === SESSION_MODE.demo) && (
-				<div>
-					{showHeading && (
-						<h2
-							id={TITLE_ID}
-							className="text-2xl font-semibold"
-						>
-							Session feedback
-						</h2>
-					)}
-					{session.mode === SESSION_MODE.demo && (
-						<p className="mt-1 text-sm text-muted">Sample feedback from the local demo.</p>
-					)}
-				</div>
+			{showHeading && (
+				<h2
+					id={titleId}
+					className="text-2xl font-semibold"
+				>
+					Session feedback
+				</h2>
 			)}
 			{feedback.corrections.length > 0 && (
 				<div className="space-y-2">

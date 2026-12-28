@@ -10,11 +10,10 @@ import { PHASE } from './constants';
 import { useSessionContext } from './session-context';
 
 export function SessionPanel() {
-	const PRACTICE = useSessionContext();
-	const { active, history, phase, partial, error, storageError, storageReady, desktop, model, start, openSaved } =
-		PRACTICE;
+	const practice = useSessionContext();
+	const { active, history, phase, partial, error, storageError, storageReady, start, openSaved } = practice;
 
-	const ALERTS = (
+	const alerts = (
 		<>
 			{error && (
 				<p
@@ -29,23 +28,19 @@ export function SessionPanel() {
 					role="alert"
 					className="text-sm text-warning"
 				>
-					{desktop ? 'Voca could not save the session locally.' : 'This browser could not save the session locally.'}
+					Voca could not save the session locally.
 				</p>
 			)}
 		</>
 	);
 
-	if (!storageReady) return error ? ALERTS : <p role="status">Loading sessions…</p>;
+	if (!storageReady) return error ? alerts : <p role="status">Loading sessions…</p>;
 
 	if (!active) {
 		return (
 			<div className="space-y-5">
-				{ALERTS}
-				<Setup
-					desktop={desktop}
-					model={model}
-					onStart={start}
-				/>
+				{alerts}
+				<Setup onStart={start} />
 				{history.length > 0 && (
 					<Card>
 						<SavedSessions
@@ -69,8 +64,8 @@ export function SessionPanel() {
 						session={active}
 						phase={phase}
 					/>
-					<TurnControls practice={PRACTICE} />
-					{ALERTS}
+					<TurnControls practice={practice} />
+					{alerts}
 				</Card>
 				{active.feedback && (
 					<Card>

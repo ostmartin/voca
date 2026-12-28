@@ -27,11 +27,8 @@ impl SessionStore {
         self.0.run(work).await.map_err(storage_error)?
     }
 
-    pub(crate) async fn load(&self, legacy: Option<String>) -> Result<Sessions, AppError> {
-        self.run(move |db| {
-            if let Some(legacy) = legacy {
-                import_legacy(db, &legacy)?;
-            }
+    pub(crate) async fn load(&self) -> Result<Sessions, AppError> {
+        self.run(|db| {
             let active = read_active(db)?.map(|active| active.session);
             let mut query = db.prepare(
                 "SELECT data FROM sessions WHERE has_feedback = 1 ORDER BY started_at DESC, rowid DESC",
@@ -190,53 +187,4 @@ fn insert_session(db: &Connection, session: &Session, data: &str) -> Result<usiz
         ],
     )
     .map_err(storage_error)
-}
-
-fn import_legacy(db: &mut Connection, legacy: &str) -> Result<(), AppError> {
-    let tx = db
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(storage_error)?;
-    let imported: bool = tx
-        .query_row(
-            "SELECT legacy_imported FROM session_state WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(storage_error)?;
-    if imported {
-        return Ok(());
-    }
-    let mut sessions: Sessions = serde_json::from_str(legacy).map_err(|_| {
-        AppError::new(
-            "session_import",
-            "Could not import the previous session history.",
-        )
-    })?;
-    let empty: bool = tx
-        .query_row("SELECT NOT EXISTS (SELECT 1 FROM sessions)", [], |row| {
-            row.get(0)
-        })
-        .map_err(storage_error)?;
-    // The active copy takes priority if the old store also includes it in history.
-    for session in sessions
-        .active
-        .iter_mut()
-        .chain(sessions.history.iter_mut())
-    {
-        session.restore_turn_ids();
-        insert_session(&tx, session, &encode(session)?)?;
-    }
-    if empty {
-        tx.execute(
-            "UPDATE session_state SET active_id = ?1 WHERE id = 1",
-            [sessions.active.as_ref().map(|session| &session.id)],
-        )
-        .map_err(storage_error)?;
-    }
-    tx.execute(
-        "UPDATE session_state SET legacy_imported = 1 WHERE id = 1",
-        [],
-    )
-    .map_err(storage_error)?;
-    tx.commit().map_err(storage_error)
 }

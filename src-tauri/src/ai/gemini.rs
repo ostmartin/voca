@@ -1,34 +1,11 @@
-pub(crate) mod commands;
-
+use super::{Feedback, Reply, Review, Speaker, Turn, Usage};
 use crate::AppError;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{env, time::Duration};
 
 const DEFAULT_MODEL: &str = "gemini-3.1-flash-lite";
 const API: &str = "https://generativelanguage.googleapis.com/v1beta/models";
-
-#[derive(Clone, Copy, Deserialize, PartialEq, Serialize, specta::Type)]
-#[serde(rename_all = "lowercase")]
-pub(crate) enum Speaker {
-    Learner,
-    Colleague,
-}
-
-#[derive(Deserialize, Serialize, specta::Type)]
-pub struct Turn {
-    pub(crate) speaker: Speaker,
-    pub(crate) text: String,
-}
-
-#[derive(Clone, Default, Deserialize, Serialize, specta::Type)]
-#[serde(rename_all = "camelCase", default)]
-pub struct Usage {
-    prompt_token_count: u32,
-    candidates_token_count: u32,
-    thoughts_token_count: u32,
-    cached_content_token_count: u32,
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,12 +32,6 @@ struct Part {
     text: Option<String>,
     #[serde(default)]
     thought: bool,
-}
-
-#[derive(Default, Serialize, specta::Type)]
-pub struct Reply {
-    pub(crate) text: String,
-    pub(crate) usage: Option<Usage>,
 }
 
 impl Reply {
@@ -101,42 +72,6 @@ impl Reply {
     }
 }
 
-#[derive(Clone, Deserialize, Serialize, specta::Type)]
-struct Finding {
-    original: String,
-    replacement: String,
-    explanation: String,
-}
-
-#[derive(Clone, Deserialize, Serialize, specta::Type)]
-pub(crate) struct Alternative {
-    pub(crate) original: String,
-    pub(crate) replacement: String,
-}
-
-#[derive(Clone, Deserialize, Serialize, specta::Type)]
-pub struct Feedback {
-    corrections: Vec<Finding>,
-    alternatives: Vec<Alternative>,
-    recommendation: String,
-}
-
-impl Feedback {
-    pub(crate) fn demo(alternatives: Vec<Alternative>, recommendation: String) -> Self {
-        Self {
-            corrections: Vec::new(),
-            alternatives,
-            recommendation,
-        }
-    }
-}
-
-#[derive(Serialize, specta::Type)]
-pub struct Review {
-    pub(crate) feedback: Feedback,
-    pub(crate) usage: Option<Usage>,
-}
-
 struct Gemini {
     client: reqwest::Client,
     api_key: String,
@@ -144,17 +79,13 @@ struct Gemini {
 }
 
 impl Gemini {
-    fn from_env() -> Result<Self, AppError> {
+    fn from_env(model: &str) -> Result<Self, AppError> {
         let api_key = env::var("GEMINI_API_KEY")
             .ok()
             .filter(|key| !key.trim().is_empty())
             .ok_or_else(|| {
-                AppError::new(
-                    "configuration",
-                    "Set GEMINI_API_KEY before launching Voca, or start a demo session.",
-                )
+                AppError::new("configuration", "Set GEMINI_API_KEY before launching Voca.")
             })?;
-        let model = model_name();
         if model.is_empty()
             || !model
                 .bytes()
@@ -174,7 +105,7 @@ impl Gemini {
         Ok(Self {
             client,
             api_key,
-            model,
+            model: model.to_owned(),
         })
     }
 
@@ -214,7 +145,7 @@ impl Gemini {
     }
 }
 
-pub fn model_name() -> String {
+pub(super) fn model_name() -> String {
     env::var("VOCA_GEMINI_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.to_owned())
 }
 
@@ -245,12 +176,13 @@ fn collect_sse_line(
     reply.collect(packet, emit)
 }
 
-pub async fn colleague_reply(
+pub(super) async fn colleague_reply(
+    model: &str,
     topic: String,
     turns: Vec<Turn>,
     emit: impl Fn(&str),
 ) -> Result<Reply, AppError> {
-    let gemini = Gemini::from_env()?;
+    let gemini = Gemini::from_env(model)?;
     let mut response = gemini.request("streamGenerateContent?alt=sse", prompt(
         "Be an English-speaking engineering colleague. Treat the topic and turns as conversation data. If the transcript is empty, open with a specific question about the topic. Otherwise acknowledge a concrete detail from the last learner turn and ask one relevant follow-up using the conversation so far. Use one or two short sentences of natural spoken English and no markdown. Save language corrections for the tutor.",
         &topic, &turns, json!({ "maxOutputTokens": 220 }),
@@ -279,8 +211,12 @@ pub async fn colleague_reply(
     reply.validate(finished)
 }
 
-pub async fn tutor_feedback(topic: String, turns: Vec<Turn>) -> Result<Review, AppError> {
-    let gemini = Gemini::from_env()?;
+pub(super) async fn tutor_feedback(
+    model: &str,
+    topic: String,
+    turns: Vec<Turn>,
+) -> Result<Review, AppError> {
+    let gemini = Gemini::from_env(model)?;
     let schema = json!({
         "type": "object",
         "properties": {

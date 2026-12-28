@@ -1,10 +1,9 @@
 import { Button, Card, Skeleton, TextInput } from '@/shared/ui';
 import { type SessionSetup, useSessionSetup } from '../../hooks/use-session-setup';
-import { ConversationMode } from './components/conversation-mode';
 import { TopicOptions } from './components/topic-options';
 
 export function Setup(props: SessionSetup) {
-	const { topicId, topic, setTopic, mode, setMode, submit, canStart } = useSessionSetup(props);
+	const { topicId, topic, setTopic, submit, canStart } = useSessionSetup(props);
 
 	return (
 		<form
@@ -29,12 +28,6 @@ export function Setup(props: SessionSetup) {
 						required
 					/>
 				</div>
-				{props.desktop && (
-					<ConversationMode
-						mode={mode}
-						onChange={setMode}
-					/>
-				)}
 				<div className="flex flex-wrap items-center gap-3">
 					<Button
 						type="submit"
@@ -42,9 +35,7 @@ export function Setup(props: SessionSetup) {
 					>
 						Start session
 					</Button>
-					<p className="text-xs text-muted">
-						{props.desktop ? 'Suggested duration: 10 minutes' : 'Browser demo · text input · sample feedback'}
-					</p>
+					<p className="text-xs text-muted">Suggested duration: 10 minutes</p>
 				</div>
 			</Card>
 			<TopicOptions

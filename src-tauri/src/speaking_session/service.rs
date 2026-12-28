@@ -1,8 +1,8 @@
-use super::domain::{Session, SessionMode, SessionView, TurnInput};
+use super::domain::{Session, SessionView, TurnInput};
 use crate::{
     AppError,
+    ai::Provider,
     database::{ActiveSession, SessionStore},
-    gemini,
 };
 use tokio::sync::{Mutex, MutexGuard};
 
@@ -22,7 +22,6 @@ pub enum ReplyEvent {
 pub enum ReplyAction {
     Start {
         topic: String,
-        mode: SessionMode,
     },
     Submit {
         session_id: String,
@@ -52,20 +51,22 @@ pub struct SessionHistory {
 
 pub(crate) struct SessionService {
     store: SessionStore,
+    provider: Provider,
     operation: Mutex<()>,
 }
 
 impl SessionService {
-    pub(crate) fn new(store: SessionStore) -> Self {
+    pub(crate) fn new(store: SessionStore, provider: Provider) -> Self {
         Self {
             store,
+            provider,
             operation: Mutex::new(()),
         }
     }
 
-    pub(super) async fn load(&self, legacy: Option<String>) -> Result<SessionHistory, AppError> {
+    pub(super) async fn load(&self) -> Result<SessionHistory, AppError> {
         let _operation = self.operation.lock().await;
-        let sessions = self.store.load(legacy).await?;
+        let sessions = self.store.load().await?;
         Ok(SessionHistory {
             active: sessions.active.map(SessionView::from),
             history: sessions.history,
@@ -101,8 +102,9 @@ impl SessionService {
     ) -> Result<SessionResult, AppError> {
         let _operation = self.begin_operation()?;
         let mut active = match action {
-            ReplyAction::Start { topic, mode } => {
-                self.store.create(Session::start(topic, mode)?).await?
+            ReplyAction::Start { topic } => {
+                let model = self.provider.model().map(str::to_owned);
+                self.store.create(Session::start(topic, model)?).await?
             }
             ReplyAction::Submit {
                 session_id,
@@ -130,26 +132,20 @@ impl SessionService {
         emit(ReplyEvent::Session(active.session.clone().into()));
 
         let session = &mut active.session;
-        let reply = match session.mode {
-            SessionMode::Demo => {
-                let text = session.demo_reply();
-                emit(ReplyEvent::Delta(text.clone()));
-                Ok(gemini::Reply { text, usage: None })
-            }
-            SessionMode::Gemini => {
-                gemini::colleague_reply(session.topic.clone(), session.transcript(), |delta| {
-                    emit(ReplyEvent::Delta(delta.to_owned()));
-                })
-                .await
-            }
-        };
+        let reply = self
+            .provider
+            .colleague_reply(session.topic.clone(), session.transcript(), |delta| {
+                emit(ReplyEvent::Delta(delta.to_owned()));
+            })
+            .await;
         let (reply_text, error) = match reply {
             Ok(reply) => {
-                session.complete_reply(reply.text.clone(), reply.usage);
+                session.complete_reply(reply.text.clone());
+                session.record_usage(self.provider.model(), reply.usage);
                 (Some(reply.text), None)
             }
             Err(error) => {
-                session.record_usage(None);
+                session.record_usage(self.provider.model(), None);
                 (None, Some(error))
             }
         };
@@ -174,23 +170,18 @@ impl SessionService {
             active = self.store.update_reply(active).await?;
         }
         let session = &mut active.session;
-        let review = match session.mode {
-            SessionMode::Demo => Ok(gemini::Review {
-                feedback: session.demo_feedback(),
-                usage: None,
-            }),
-            SessionMode::Gemini => {
-                gemini::tutor_feedback(session.topic.clone(), session.transcript()).await
-            }
-        };
+        let review = self
+            .provider
+            .tutor_feedback(session.topic.clone(), session.transcript())
+            .await;
         let error = match review {
             Ok(review) => {
                 session.feedback = Some(review.feedback);
-                session.record_usage(review.usage);
+                session.record_usage(self.provider.model(), review.usage);
                 None
             }
             Err(error) => {
-                session.record_usage(None);
+                session.record_usage(self.provider.model(), None);
                 Some(error)
             }
         };
